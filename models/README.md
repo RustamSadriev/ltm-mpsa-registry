@@ -1,5 +1,19 @@
 # Модели ЛТМ и МПСА для Protégé
 
+[Открыть страницу с кнопками «Скопировать»](https://rustamsadriev.github.io/ltm-mpsa-registry/models/)
+
+## Код моделей без архива
+
+Нажмите на имя файла для просмотра полного текста. Сохраняйте его в кодировке UTF-8 под исходным именем. У каждого комплекта своя папка.
+
+| Комплект | Текст файлов |
+|---|---|
+| №1 | [LTM.owl](https://raw.githubusercontent.com/RustamSadriev/ltm-mpsa-registry/main/models/set-1/LTM.owl) · [MPSA.owl](https://raw.githubusercontent.com/RustamSadriev/ltm-mpsa-registry/main/models/set-1/MPSA.owl) |
+| №2 | [LTM.owl](https://raw.githubusercontent.com/RustamSadriev/ltm-mpsa-registry/main/models/set-2/LTM.owl) · [MPSA.owl](https://raw.githubusercontent.com/RustamSadriev/ltm-mpsa-registry/main/models/set-2/MPSA.owl) · [Registry.owl](https://raw.githubusercontent.com/RustamSadriev/ltm-mpsa-registry/main/models/set-2/Registry.owl) · [catalog-v001.xml](https://raw.githubusercontent.com/RustamSadriev/ltm-mpsa-registry/main/models/set-2/catalog-v001.xml) |
+| №2 для прежних маппингов | [LTM.owl](https://raw.githubusercontent.com/RustamSadriev/ltm-mpsa-registry/main/models/set-2/mapping-compat/LTM.owl) · [MPSA.owl](https://raw.githubusercontent.com/RustamSadriev/ltm-mpsa-registry/main/models/set-2/mapping-compat/MPSA.owl) · [catalog-v001.xml](https://raw.githubusercontent.com/RustamSadriev/ltm-mpsa-registry/main/models/set-2/mapping-compat/catalog-v001.xml) |
+
+## Архивы и просмотр моделей
+
 | Скачать ZIP | Состав | Посмотреть в браузере |
 |---|---|---|
 | [Комплект №1](https://raw.githubusercontent.com/RustamSadriev/ltm-mpsa-registry/main/models/set-1.zip) | Самостоятельные модели ЛТМ и МПСА | [Открыть](https://rustamsadriev.github.io/ltm-mpsa-registry/standalone.html#ltm-roles) |

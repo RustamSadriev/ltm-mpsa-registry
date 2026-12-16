@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog" prefer="public">
+  <uri name="http://company.classification/registry" uri="Registry.owl" />
+  <uri name="http://company.classification/ltm" uri="LTM.owl" />
+  <uri name="http://company.classification/asutp" uri="MPSA.owl" />
+</catalog>

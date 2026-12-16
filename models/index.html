@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Исходный код моделей ЛТМ и МПСА</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fb;color:#142d46;font:16px/1.5 system-ui,sans-serif}
+main{width:min(720px,92%);margin:clamp(22px,6vh,60px) auto}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,4vw,34px);line-height:1.2;letter-spacing:-.03em}
+h2,summary{font-size:18px;font-weight:650}
+p{margin-top:7px;color:#425975;font-size:15px}
+section,details{margin-top:20px;border:1px solid #d4dfeb;background:white;border-radius:14px;overflow:hidden}
+header,summary{padding:16px 18px}
+header p{margin-top:3px}
+summary{cursor:pointer;font-size:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #e2e8f0;padding:12px 18px}
+a{color:#0957aa;text-underline-offset:3px;text-decoration-thickness:1px}
+.row a{font:600 15px/1.5 ui-monospace,monospace;padding:6px 0}
+button{color:white;background:#1057ab;border:0;border-radius:8px;padding:10px 13px;font:600 14px/1.5 system-ui;cursor:pointer}
+button:hover{background:#073e82}
+button.done{background:#12674e}
+button:disabled{opacity:.7}
+footer{padding:17px 2px;font-size:14px}
+#status{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#102d48;color:white;padding:10px 16px;border-radius:10px;width:max-content;max-width:94%;pointer-events:none}
+#status:empty{display:none}
+@media(max-width:420px){header,summary,.row{padding-left:12px;padding-right:12px}.row a{font-size:14px}button{padding:10px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Исходный код ЛТМ и МПСА</h1>
+<p>Нажмите на имя файла для просмотра или скопируйте код целиком. Сохраняйте файлы в UTF-8 под указанными именами.</p>
+<section>
+<header><h2>Комплект №1 · Самостоятельные модели</h2><p>Каждую модель можно открыть в Protégé отдельно.</p></header>
+<div class="row"><a href="set-1/LTM.owl">LTM.owl</a></div>
+<div class="row"><a href="set-1/MPSA.owl">MPSA.owl</a></div>
+</section>
+<section>
+<header><h2>Комплект №2 · Общий реестр</h2><p>Для локального импорта поместите все четыре файла в одну папку. Храните её отдельно от комплекта №1.</p></header>
+<div class="row"><a href="set-2/LTM.owl">LTM.owl</a></div>
+<div class="row"><a href="set-2/MPSA.owl">MPSA.owl</a></div>
+<div class="row"><a href="set-2/Registry.owl">Registry.owl</a></div>
+<div class="row"><a href="set-2/catalog-v001.xml">catalog-v001.xml</a></div>
+</section>
+<details>
+<summary>Комплект №2 · Для прежних маппингов</summary>
+<header><p>Эти файлы нужны при использовании прежних IRI. Сохраните их в отдельной подпапке рядом с Registry.owl.</p></header>
+<div class="row"><a href="set-2/mapping-compat/LTM.owl">LTM.owl</a></div>
+<div class="row"><a href="set-2/mapping-compat/MPSA.owl">MPSA.owl</a></div>
+<div class="row"><a href="set-2/mapping-compat/catalog-v001.xml">catalog-v001.xml</a></div>
+</details>
+<footer><a href="https://github.com/RustamSadriev/ltm-mpsa-registry/tree/main/models">Файлы и ZIP-архивы на GitHub</a></footer>
+</main>
+<div id="status" role="status"></div>
+<script>
+const statusBox = document.getElementById('status');
+let hide;
+function message(text) {
+  clearTimeout(hide);
+  statusBox.textContent = text;
+  hide = setTimeout(() => statusBox.textContent = '', 5500);
+}
+for (const link of document.querySelectorAll('.row a')) {
+  const path = link.getAttribute('href');
+  link.href = 'https://raw.githubusercontent.com/RustamSadriev/ltm-mpsa-registry/main/models/' + path;
+  const button = document.createElement('button');
+  button.textContent = 'Скопировать';
+  button.setAttribute('aria-label', 'Скопировать ' + path);
+  link.after(button);
+  button.onclick = async () => {
+    button.disabled = true;
+    button.textContent = 'Загрузка…';
+    try {
+      const source = fetch(path).then(async response => {
+        if (!response.ok) throw Error();
+        const text = await response.text();
+        if (!text.startsWith('<?xml') || !text.includes(path.endsWith('.owl') ? '</rdf:RDF>' : '</catalog>')) throw Error();
+        return text;
+      });
+      // Start the clipboard operation within the tap event on Safari.
+      if (window.ClipboardItem && navigator.clipboard?.write) {
+        const blob = source.then(text => new Blob([text], {type:'text/plain'}));
+        await navigator.clipboard.write([new ClipboardItem({'text/plain':blob})]);
+      } else {
+        const text = await source;
+        await navigator.clipboard.writeText(text);
+      }
+      button.classList.add('done');
+      button.textContent = 'Скопировано';
+      message('Скопирован весь файл ' + link.textContent);
+    } catch {
+      message('Откройте ' + link.textContent + ' по имени и скопируйте весь текст вручную.');
+      button.textContent = 'Скопировать';
+    } finally {
+      button.disabled = false;
+      setTimeout(() => {button.textContent = 'Скопировать'; button.classList.remove('done')}, 2500);
+    }
+  };
+}
+</script>
+</body>
+</html>
