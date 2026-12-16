@@ -1,0 +1,2644 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Использование классов · Анализ моделей</title>
+<style>
+:root{color-scheme:light;--ink:#192944;--muted:#475c79;--line:#cbd6e7;--accent:#174aa5;--tint:#eaf1ff;--bg:#f4f7fc;--warn:#825214;font:16px/1.48 "Inter","Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg)}header{color:#ffffff;background:#164194;border-bottom:5px solid #d5293c}header>div,main{max-width:1510px;margin:auto;padding:18px clamp(16px,4vw,70px)}header>div{display:flex;align-items:center;justify-content:space-between;gap:14px}h1{font-size:clamp(26px,2.4vw,36px);letter-spacing:-.04em;line-height:1.04;margin:0}header p{margin:9px 0 0;color:#dfebff}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button,select,input{border-radius:7px;border:1px solid #adbed7;background:white;padding:8px 11px}button:hover{border-color:var(--accent);background:#edf3ff}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ae2034;outline-offset:2px}.primary{color:#ffffff;background:#174aa5;border-color:#174aa5;font-weight:650;white-space:nowrap}main{padding-top:12px}h2{font-size:21px;letter-spacing:-.025em;margin:0}h3{margin:0;font-size:17px}.filters,.tools,.topline,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.filters{align-items:end}.filters label,.tools label{display:grid;gap:3px;font-size:13px;font-weight:650;color:var(--muted)}select,input{font-weight:400;font-size:15px;max-width:100%}.filters select{min-width:170px}.filters .reset{margin-left:auto}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0;gap:12px}.stat,.card{border:1px solid var(--line);border-radius:11px;background:white}.stat{padding:10px 16px}.stat span,.caption,small{color:var(--muted)}.stat strong{display:block;font-size:clamp(26px,3vw,39px);line-height:1.22;letter-spacing:-.05em;font-variant-numeric:tabular-nums}.stat:last-child{border-top:3px solid #d5293c;padding-top:8px}.stat span{font-size:14px}.topline{justify-content:space-between}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}.card{padding:18px 20px;min-width:0}.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:15px;align-items:start}.tools{margin:14px 0;align-items:end}.tools label:first-child{flex:1;min-width:135px}.tools input{width:100%}.scroll{overflow:auto;max-height:690px}table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}th{text-align:left;position:sticky;top:0;background:#edf2fb;z-index:1;font-size:12px;color:#455a79}th,td{padding:8px;border-bottom:1px solid #e1e7f2}.num{text-align:right;font-variant-numeric:tabular-nums}.classname{border:0;text-align:left;background:transparent;color:var(--accent);font-weight:650;padding:1px;overflow-wrap:anywhere;line-height:1.3}.classlabel{display:block;max-width:42ch;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.selected{background:#edf3ff}.bar{height:3px;border-radius:4px;background:#376fc5;display:block;margin:4px 0 0 auto}.caption{font-size:14px;margin:6px 0 12px}.detail-title,code,.iri,.path{overflow-wrap:anywhere}.iri,.path{font:12px/1.5 "IBM Plex Mono",Consolas,monospace}.iri{color:var(--muted)}.item{padding:10px 0;border-top:1px solid #e0e6f0}.item summary{cursor:pointer;font-size:14px}.item summary strong{display:block}.item summary .iri{display:block}.record{margin:6px 0 8px;padding:7px 10px;background:#f1f5fb;border-left:3px solid #7392c6}.record div{font-size:13px}.record .path{font-size:12px}.detail-list{max-height:620px;overflow:auto}.note{margin-top:16px}.note summary{font-weight:650;cursor:pointer}.note p{max-width:110ch}.error{color:#a41e31;background:#fff2f3;border-radius:6px;padding:8px 12px}.detail-search{width:100%;margin:3px 0 10px}#message:empty{display:none}button[hidden]{display:none}
+@media(max-width:940px){.layout{grid-template-columns:1fr}.scroll{max-height:425px}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:570px){header>div{align-items:flex-start;flex-direction:column}.filters label,.filters select{width:100%}.filters select{min-width:0}.stat{padding:12px}.stats{gap:7px}.card{padding:12px}.tools{gap:6px}th,td{padding:6px 4px}.num{width:12%}}
+
+[hidden]{display:none!important}
+.pages{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);margin:0 0 12px}
+.pages a{padding:8px 12px;color:var(--muted);text-decoration:none;font-weight:650;border-bottom:3px solid transparent}
+.pages a[aria-current=page]{color:var(--accent);border-color:var(--accent)}
+.pages a:focus-visible{outline:3px solid #ae2034;outline-offset:-3px}
+#treePage{margin-top:22px;--count-width:146px;--count-gap:8px;--arrow-width:28px}
+.tree-tools{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:15px 0}
+.tree-tools label{display:grid;gap:4px;font-size:13px;font-weight:650;color:var(--muted);width:min(360px,100%)}
+.tree-tools input{width:100%}
+#treeXlsx{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.tree-head,.tree-line,.tree-class{display:grid;gap:var(--count-gap);align-items:start}
+.tree-head{grid-template-columns:minmax(0,1fr) repeat(2,var(--count-width))}
+.tree-head{align-items:center;background:#edf2fb;padding:8px 12px;color:var(--muted);font-size:13px;font-weight:650}
+.tree-head span:not(:first-child){text-align:center}
+.tree-list,.tree-list ul{list-style:none;padding:0;margin:0}
+.tree-list ul{margin-left:clamp(4px,1.5vw,22px)}
+.tree-line{grid-template-columns:var(--arrow-width) minmax(0,1fr) repeat(2,var(--count-width));padding:2px 12px 2px 3px;border-bottom:1px solid #e4e9f2}
+.tree-arrow{display:grid;place-items:center;align-self:start;margin-top:3px;height:28px;background:transparent;border:0;padding:0}
+.tree-arrow::after{content:"";width:6px;height:6px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.tree-arrow[aria-expanded=true]::after{transform:rotate(45deg)}
+.tree-class{grid-column:span 2;grid-template-columns:minmax(0,1fr) var(--count-width);min-width:0;text-align:left;border:0;background:transparent;padding:5px 0;color:var(--ink)}
+.tree-class:hover,.tree-class[aria-expanded=true]{background:var(--tint)}
+.tree-members{margin:4px 6px 8px clamp(8px,2.4vw,36px);padding:6px 12px;border-left:3px solid #88a4d5;background:#f6f8fc;max-height:22rem;overflow:auto;overflow-wrap:anywhere}
+.tree-members .caption{margin:4px 0}
+.individual-list{margin:0;padding-left:28px;font-size:14px}
+.individual-list > li{padding:5px 0;border-bottom:1px solid #e0e6f0}
+.individual-list > li:last-child{border-bottom:0}
+.individual-list dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;margin:2px 0}
+.individual-list dt,.individual-list dd{margin:0;font:12px/1.5 "IBM Plex Mono",Consolas,monospace}
+.individual-list dt{color:var(--muted)}
+.individual-aliases summary{font-size:13px;color:var(--accent);cursor:pointer}
+.individual-aliases p{margin:3px 0}
+.tree-name{min-width:0;overflow-wrap:anywhere;font-weight:600}
+.tree-name small{display:block;font-weight:400}
+.tree-count,.tree-direct{justify-self:center;align-self:start;min-width:3ch;text-align:center;border-radius:4px;padding:1px 6px;font-weight:650;font-variant-numeric:tabular-nums;background:var(--tint);color:var(--accent)}
+.tree-count.zero,.tree-direct.zero{background:#f2f4f8;color:var(--muted)}
+.tree-direct{margin-top:5px;border:0}
+.tree-direct:hover,.tree-direct[aria-expanded=true]{box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:670px){
+  #treePage{--count-width:clamp(64px,17vw,80px);--count-gap:4px;--arrow-width:22px}
+  .tree-head{font-size:12px;line-height:1.25}
+  .tree-class{font-size:14px}
+  .tree-count,.tree-direct{padding:2px 3px;font-size:13px}
+}
+
+#stageDialog{color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0;width:min(580px,94vw);max-height:90vh;background:white}
+#stageDialog::backdrop{background:#10244ba1}
+#stageControls{border:0;padding:0;margin:0;min-width:0}
+#stageForm{padding:clamp(15px,3vw,26px)}
+.dialog-top,.dialog-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dialog-footer{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);justify-content:flex-end}
+.source-fields{display:grid;gap:10px;margin:12px 0}
+.source-fields label{display:grid;gap:4px;min-width:0}
+.source-fields input{width:100%;min-width:0}
+#stageDraftList{list-style:none;padding:0;max-height:34vh;overflow:auto}
+#stageDraftList li{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:7px 0}
+#stageDraftList li span{overflow-wrap:anywhere;min-width:0}
+.stage-method{font-size:.92rem;color:var(--muted);margin:12px 0}
+.stage-method summary{cursor:pointer}
+#stageDialog .stage-method{border-top:1px solid var(--line);padding-top:12px}
+.filter-panel{background:white;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:14px 18px;margin:14px 0 20px}
+.filter-panel h2{font-size:18px}.filter-panel{margin:12px 0}.model-filter{margin-top:5px}.actions{gap:7px}.actions button,.actions select,.tabs button{font-size:14px}
+.model-filter{border:0;margin:10px 0;padding:0;font-size:14px;min-width:0}
+.model-filter legend{font-weight:650;margin-bottom:4px}
+.model-filter label{display:inline-flex;align-items:center;gap:5px;max-width:100%;overflow-wrap:anywhere;margin:2px 12px 2px 0;cursor:pointer}
+.model-filter input{accent-color:var(--accent)}
+#objectFiles{display:inline;overflow-wrap:anywhere}
+.filter-panel .filters{border-top:1px solid var(--line);padding-top:10px}
+#stageFilters{display:grid;grid-template-columns:minmax(180px,1.55fr) minmax(185px,1.2fr) minmax(154px,1fr) repeat(2,minmax(102px,.6fr))}
+#stageFilters label,#stageFilters input,#stageFilters select{width:100%;min-width:0}
+#detail{min-width:0;padding:0 0 0 18px;border-left:1px solid var(--line)}
+#detailTitle{font-size:19px}
+#objectRows tr.selected th{background:var(--tint);box-shadow:inset 3px 0 var(--accent)}
+#objectRows .classname{width:100%;font-size:15px}
+#objectRows .classname[aria-pressed=true]{color:var(--ink)}
+#objects .item summary strong{display:inline}
+#objects .item summary small{color:var(--muted)}
+#objectRows small{display:block;font-weight:400;color:var(--muted)}
+#issues:disabled{color:var(--muted);background:#f6f8fc;cursor:default}
+#reportSection,.filter-panel{scroll-margin-top:12px}
+#reportSection:focus{outline:none}
+#toFilters,#toTable{border:0;background:transparent;color:var(--accent);font-weight:600}
+#toFilters:hover,#toTable:hover{text-decoration:underline}
+#toFilters{padding:0 2px;font-size:14px}
+#objectCount{flex:1}
+#objectCount+button{flex-shrink:0}
+#objectRows .bar{margin-top:3px}
+#objectColumns th{white-space:normal!important;overflow-wrap:anywhere;vertical-align:bottom}
+#objectColumns th:first-child{min-width:0!important}
+#objectRows tr:hover{background:#f2f6ff}
+#objectRows tr:hover th{background:inherit}
+#objectRows tr{cursor:pointer}
+#objectPage .stage-table th:first-child{overflow-wrap:anywhere}
+#objectCount{margin:10px 0}
+#objectNotes:not(:empty){border-left:3px solid #ca8728;padding:5px 12px;background:#fffaed}
+@media(max-width:940px){
+  #stageFilters{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #stageFilters label:nth-child(-n+2){grid-column:span 2}
+  #stageFilters label:nth-child(3){grid-column:span 2}
+  #detail{padding:14px 0 0;border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:570px){
+  #stageFilters label:nth-child(3){grid-column:span 2}
+  .filter-panel{padding:12px}
+  .actions button,.actions select,.tabs button{font-size:13px;padding:7px}
+  .filter-panel .actions{width:100%;justify-content:space-between}
+  .class-report .actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .class-report .tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  #objectRows .classname{font-size:14px}
+}
+#objectPage .stage-table{table-layout:fixed}#objectPage .stage-table th:first-child{width:50%}
+@media(max-width:570px){#stageFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#stageFilters input,#stageFilters select{width:100%;min-width:0;max-width:100%}#objectPage .stage-table th{white-space:normal!important}}
+.stage-chart-card{margin-bottom:18px}
+#chartFrame{position:relative}
+#objectChart{display:block;width:100%;height:auto}
+#objectChart circle,#objectChart [data-chart-index]{cursor:pointer}
+#chartTrail{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0;font-size:.94rem}
+#chartTrail button{color:var(--accent);padding:3px 8px}#chartTrail [aria-current]{font-weight:650;overflow-wrap:anywhere}
+#objectChart circle:focus-visible,#objectChart circle.current{stroke:#162e56;stroke-width:2}
+#objectPoint{position:absolute;z-index:1;pointer-events:none;max-width:calc(100% - 12px);padding:7px 10px;border-radius:6px;background:#183866;color:white;box-shadow:0 2px 8px #152b4e30;font-size:.88rem;line-height:1.35;overflow-wrap:anywhere}
+#objectPoint>*{display:block}
+#chartPaging{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#objectPage .stage-table th,#objectPage .stage-table td{text-align:right;white-space:nowrap;vertical-align:middle}
+#objectPage .stage-table th:first-child{text-align:left;white-space:normal;min-width:0}
+#objectRows th{position:static;background:white;font-size:1rem;font-weight:600}
+#objectRows small{display:block;overflow-wrap:anywhere;color:var(--muted);font-size:.78rem;font-weight:400}
+#objectPage .scroll{overflow:auto}
+#objectNotes:empty,#objectError:empty{display:none}
+.primary:hover{color:white;background:#123b82}.primary:disabled{opacity:.55}header{border-top:4px solid white}.pages a[aria-current=page]{border-bottom-color:#cf253c}#objectPage .stage-table td{font-variant-numeric:tabular-nums}
+.net-legend{display:flex;flex-wrap:wrap;gap:12px 24px;color:var(--ink);font-size:.9rem}
+.net-legend span:before{content:"";display:inline-block;width:28px;vertical-align:middle;border-top:3px solid #1b52a7;margin-right:8px}
+.net-legend span+span:before{border-top:3px dashed #bd283e}
+.net-tools label,.net-tools label:first-child{min-width:0;flex:1 1 155px}.net-tools select,.net-tools input{width:100%;min-width:0}
+#netCanvas{max-width:1100px;margin:12px auto}#netSvg{display:block;width:100%;height:clamp(310px,56vh,590px);touch-action:none;user-select:none;cursor:grab;background:#fbfcff;border:1px solid var(--line);border-radius:8px}
+#netSvg.net-dragging,#netSvg.net-dragging *{cursor:grabbing}.net-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.net-toolbar output{min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}.net-toolbar button{min-width:36px}.net-arc,.net-node{cursor:pointer}.net-arc:focus-visible,.net-node:focus-visible{outline:2px solid #183866}
+.net-predicate,.net-name{font:12px Arial,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fbfcff;stroke-width:3px;stroke-linejoin:round}
+.net-node circle{r:var(--net-radius,11px);stroke-width:var(--net-ring,2.5px)}.net-stroke{stroke-width:var(--net-line,2px)}
+.net-arc[data-edge="inferred"] .net-stroke{stroke-dasharray:var(--net-dash,7 4)}
+.net-node[aria-pressed="true"] circle,.net-arc[aria-pressed="true"] .net-stroke{stroke-width:var(--net-selected,5px)}
+.net-node[aria-pressed="true"] .net-name,.net-arc[aria-pressed="true"] .net-predicate{font-weight:700}
+.net-compact .net-arc[aria-pressed="false"] .net-predicate{display:none}
+@media(max-width:600px){.net-medium .net-arc[aria-pressed="false"] .net-predicate{display:none}}
+#netInspection{background:#f0f5ff;padding:12px;border-radius:8px}#netInspection label{font-weight:650;display:block;margin-bottom:4px}#netEdge{max-width:100%}#netEvidence{overflow-wrap:anywhere}#netEvidence h3,#netEvidence p{margin:8px 0}#netEvidence ul{margin:.25rem 0}
+#netEvidence dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:8px 0}#netEvidence dt{font-weight:600}#netEvidence dd{margin:0;font: .9rem/1.5 monospace;user-select:all}
+@media(max-width:600px){#netEvidence dl{display:block}#netEvidence dt{margin-top:5px}}
+/* One entry point for the empty state and the working dashboard. */
+#workspace.waiting{max-width:1080px;padding-top:clamp(20px,7vh,84px)}
+.waiting .filter-panel{padding:clamp(18px,3vw,36px);margin:0}
+.waiting .filter-panel h2{font-size:clamp(22px,2.1vw,28px)}
+.waiting #objectSet{font-size:16px;display:block;margin:4px 0 0}
+.waiting #openStage{padding:12px 20px;font-size:16px}
+#openStage{display:inline-flex;gap:8px;align-items:center;justify-content:center}
+#quickGuide{border-top:1px solid var(--line);margin-top:12px;padding-top:9px}
+#quickGuide summary{cursor:pointer;color:var(--accent);font-weight:650;font-size:14px;width:fit-content}
+.waiting #quickGuide{margin-top:26px;padding-top:22px}
+.waiting #quickGuide summary{font-size:17px}
+#quickGuide ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;list-style:none;padding:0;counter-reset:step;margin:18px 0}
+#quickGuide li{position:relative;padding-left:40px;color:var(--muted);font-size:15px}
+#quickGuide li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--accent);font-weight:700}
+#quickGuide strong{display:block;color:var(--ink);font-size:16px;margin:2px 0 5px}
+#quickGuide p{margin:0;border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--muted)}
+@media(max-width:840px){#workspace.waiting{padding-top:18px}#quickGuide ol{grid-template-columns:1fr;gap:15px}.waiting .actions,.waiting #openStage{width:100%}.waiting #quickGuide{margin-top:18px;padding-top:14px}}
+</style>
+<header><div><h1>Использование классов</h1></div></header>
+<dialog id="stageDialog" aria-labelledby="stageDialogTitle">
+<form id="stageForm">
+<h2 id="stageDialogTitle">Модели для расчёта</h2>
+<p class="caption">Выберите один или несколько файлов OWL или RDF одной стадии.</p>
+<fieldset id="stageControls" aria-label="Состав набора">
+<div class="dialog-top">
+<button type="button" id="pickStageFiles" autofocus>Добавить файлы…</button>
+<button type="button" id="clearStageDraft" hidden>Очистить набор</button></div>
+<input type="file" id="stageUpload" multiple accept=".owl,.rdf,.xml" hidden>
+<p id="stageDraftStatus" class="caption" role="status"></p>
+<ul id="stageDraftList" aria-label="Выбранные модели"></ul>
+<details class="stage-method"><summary>Сопоставления (необязательно)</summary>
+<div id="projectionFiles" class="source-fields"></div></details>
+</fieldset>
+<p id="objectError" role="status" class="error"></p>
+<div class="dialog-footer"><button type="button" id="cancelStage">Отмена</button><button type="submit" class="primary" id="applyStage" disabled>Применить</button></div>
+</form></dialog>
+<main id="workspace" class="waiting"><nav id="viewTabs" class="pages" hidden aria-label="Страницы дашборда">
+<a id="objectLink" href="#models" aria-current="page">Объектные модели</a>
+<a id="treeLink" href="#tree">Дерево центральной модели</a>
+<a id="networkLink" href="#individuals">Граф индивидов</a></nav>
+<section class="filter-panel" aria-label="Модели и фильтры">
+<div class="topline">
+<div><h2 id="objectFileCount">Анализ объектных моделей</h2><span class="caption" id="objectSet" aria-live="polite">Выберите один или несколько файлов OWL или RDF одной стадии.</span></div>
+<div class="actions"><button id="clearFilters" type="button" hidden>Сбросить фильтры</button>
+<button type="button" class="primary" id="openStage" aria-haspopup="dialog" aria-controls="stageDialog"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V5a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v3"/><path d="M3 19l3-8h16l-3 9H4a1 1 0 0 1-1-1Z"/></svg>Выбрать модели…</button></div></div>
+<fieldset id="modelFilter" class="model-filter" hidden aria-labelledby="objectFileCount">
+<label><input id="objectAll" type="checkbox" checked> Все модели</label><div id="objectFiles"></div></fieldset>
+<div class="filters" id="stageFilters" hidden>
+<label>Поиск<input type="search" id="objectSearch" placeholder="Класс, индивид или IRI"></label>
+<label>Классификация<select id="mode">
+<option value="stage">Явные типы из файлов</option>
+<option value="central">С учётом подклассов</option>
+<option value="direct">Самые конкретные классы</option>
+</select></label>
+<label>Использование<select id="objectPresence"><option value="all">Все классы</option><option value="used">Использованные</option><option value="unused">Неиспользованные</option>
+<option value="observed" hidden>С записями</option><option value="local" hidden>Только записи без IRI</option><option value="zero" hidden>Без записей</option></select></label>
+<label>Индивидов от<input type="number" step="1" min="0" id="objectMin" placeholder="0"></label>
+<label>Индивидов до<input type="number" step="1" min="0" id="objectMax" placeholder="Любое"></label>
+</div>
+<details id="quickGuide" open>
+<summary>Краткая инструкция</summary>
+<ol>
+<li><strong>Загрузите модели</strong>Нажмите «Выбрать модели…», затем «Добавить файлы…». Выберите файлы и нажмите «Применить».</li>
+<li><strong>Изучите данные</strong>Нажмите на класс в таблице, чтобы увидеть индивидов. В дереве раскройте подклассы. На графе выберите узел или связь.</li>
+<li><strong>Сохраните результат</strong>Нажмите «Скачать XLSX» над таблицей. Кнопка «Скачать дерево в XLSX» сохраняет на одном листе дерево классов, оба счётчика индивидов, пути и IRI.</li>
+</ol>
+<p>Браузер обрабатывает файлы локально. После обновления страницы выберите их заново.</p>
+</details>
+</section>
+<section id="objectPage" aria-label="Объектные модели" hidden>
+<section class="stats" aria-label="Итоги по выбранным моделям">
+<div class="stat"><strong id="objectUsed">0</strong><span>Использовано классов</span></div>
+<div class="stat"><strong id="objectTotal">0</strong><span>Всего классов</span></div>
+<div class="stat"><strong id="objectSum">0</strong><span>Индивиды · сумма по моделям</span></div>
+<div class="stat"><strong id="objectUnique">0</strong><span>Различных индивидов с классом</span></div>
+</section>
+<p id="objectNotes" class="caption" role="status"></p>
+<section class="card stage-chart-card">
+<div class="topline"><h2>Распределение индивидов по классам</h2><div class="actions">
+<select id="objectChartMode" aria-label="Область графика" hidden><option value="all">Весь уровень</option><option value="page">По 10 классов</option></select>
+<span id="chartPaging" hidden><button type="button" id="chartBack" aria-label="Предыдущие классы">←</button><span id="chartRange"></span><button type="button" id="chartNext" aria-label="Следующие классы">→</button></span>
+<button id="toTable" type="button" aria-controls="reportSection">К таблице ↓</button><button id="objectSvg">Скачать SVG</button></div></div>
+<nav id="chartTrail" aria-label="Путь по классам"></nav>
+<p id="objectChartCaption" class="caption"></p>
+<div id="chartFrame"><svg id="objectChart" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Распределение индивидов по классам"></svg>
+<div id="objectPoint" role="status" hidden><strong id="pointName"></strong><span id="pointValue"></span><span id="pointDirect"></span><span id="pointBranch"></span></div></div>
+</section>
+<section class="card class-report" id="reportSection" tabindex="-1" aria-label="Классы и индивиды">
+<div class="topline">
+<div class="tabs"><button id="classes" aria-pressed="true">Классы по моделям</button><button id="issues" aria-pressed="false">Без соответствия</button></div>
+<div class="actions"><select id="objectSort" aria-label="Сортировка таблицы"><option value="sum">Сначала частые</option><option value="asc">Сначала редкие</option><option value="name">По названию</option></select>
+<button id="objectXlsx">Скачать XLSX</button><button id="csv">CSV сводки</button><button id="recordsCsv">CSV записей</button></div></div>
+<div class="topline"><p class="caption" id="objectCount" aria-live="polite"></p><button id="toFilters" type="button">К фильтрам ↑</button></div>
+<div class="layout">
+<div class="scroll"><table class="stage-table" aria-label="Результаты по моделям"><thead><tr id="objectColumns"><th id="kind" scope="col">Класс</th><th id="quantity" scope="col">Количество индивидов</th><th scope="col">Различных</th></tr></thead><tbody id="objectRows"></tbody></table></div>
+<section id="detail" aria-label="Карточка класса">
+<h2 class="detail-title" id="detailTitle">Индивиды</h2><div class="iri" id="detailIri"></div><p class="caption" id="detailInfo"></p>
+<input class="detail-search" id="findObject" type="search" aria-label="Поиск индивида в карточке" placeholder="Имя, IRI или файл">
+<div class="detail-list" id="objects"></div></section>
+</div>
+</section>
+<details class="stage-method"><summary>Как считаются классы и индивиды</summary>
+<p>«Явные типы из файлов» показывает классы, указанные у индивидов. Режим «С учётом подклассов» добавляет принадлежность к родительским классам по иерархии и сопоставлениям. «Самые конкретные классы» оставляет для каждого индивида наиболее узкие из найденных классов в каждой ветви.</p>
+<p>«Количество индивидов» суммирует результаты по файлам. «Различных» учитывает каждый IRI один раз во всей выборке. Анонимные индивиды различаются по файлам. Ветвь на графике включает сам класс и его подклассы. Один индивид в одном файле учитывается в ветви один раз.</p>
+<p>Нажмите на класс в таблице, чтобы увидеть его индивидов. Раскройте индивида для просмотра источника и основания классификации. «Без соответствия» показывает записи, для которых не удалось определить класс в выбранном режиме.</p>
+<p id="exchangeHelp" hidden>Для файлов обмена класс стадии определяется по тегу. Сопоставления задают путь к классам центральной модели. У записей без IRI сохраняется положение в исходном документе.</p>
+</details></section>
+<p class="caption" id="setSummary" hidden></p>
+<section id="treePage" class="card" hidden aria-labelledby="treeTitle">
+<h2 id="treeTitle">Дерево центральной модели</h2>
+<p class="caption">Ветвь включает сам класс и все его подклассы. <span id="treeDirectHelp"></span> В каждом столбце одинаковые IRI учитываются один раз. Нажмите на число, чтобы открыть соответствующий список.</p>
+<div class="tree-tools"><label>Найти класс<input id="treeSearch" type="search" placeholder="Название или IRI"></label>
+<div class="actions"><button id="treeExpand">Развернуть всё</button><button id="treeCollapse">Свернуть всё</button>
+<button id="treeXlsx" type="button" disabled title="На одном листе Excel будут дерево, число индивидов ветви и прямых индивидов, уровень, полный путь и IRI класса. Поиск учитывается, свёрнутые ветви входят в файл.">
+<svg aria-hidden="true" focusable="false" width="21" height="21" viewBox="0 0 24 24">
+  <rect x="7" y="1" width="16" height="22" rx="1.5" fill="#185c37"/>
+  <path fill="#21a366" d="M7 2.5A1.5 1.5 0 0 1 8.5 1H15v11H7zM15 12h8v5h-8z"/>
+  <path fill="#33c481" d="M15 1h6.5A1.5 1.5 0 0 1 23 2.5V7h-8z"/>
+  <path fill="#107c41" d="M15 7h8v5h-8zM7 12h8v5H7z"/>
+  <rect y="5" width="14" height="14" rx="1.5" fill="#107c41"/>
+  <path fill="white" d="M3 7.5h2.5L7 10.4l1.6-2.9H11L8.3 12l2.8 4.5H8.6L7 13.4l-1.6 3.1H2.9L5.7 12z"/>
+</svg>Скачать дерево в XLSX</button></div></div>
+<p class="caption" id="treeStatus" aria-live="polite"></p>
+<div class="tree-head"><span>Класс</span><span>Индивиды ветви</span><span>Прямые индивиды</span></div>
+<ul id="classTree" class="tree-list" aria-label="Классы центральной модели"></ul>
+</section>
+<section id="networkPage" class="card" hidden aria-labelledby="netTitle">
+<h2 id="netTitle">Граф индивидов</h2>
+<p id="netCounts" class="caption" role="status"></p>
+<div class="net-legend"><span>Явные связи</span><span>Выведенные связи</span></div>
+<div class="tools net-tools"><label>Найти индивида<input id="netFind" type="search" placeholder="Название или IRI"></label>
+<label>Перейти к индивиду<select id="netFocus"></select></label>
+<label>Происхождение<select id="netKind"><option value="all">Все связи</option><option value="asserted">Явные</option><option value="inferred">Выведенные</option></select></label>
+<label>Связь<select id="netProperty"><option value="">Все связи</option></select></label></div>
+<label id="netStructuralFilter" hidden><input type="checkbox" id="netStructural"> Показать вложенность XML</label>
+<p id="netScope" class="caption"></p><p id="netLimit" class="error" hidden>Объём вывода превышает предел браузерного расчёта. Показаны все явные связи и часть выведенных. Для полного вывода уменьшите набор моделей.</p>
+<div class="net-toolbar" id="netToolbar" aria-label="Масштаб графа"><button id="netZoomOut" type="button" aria-label="Уменьшить масштаб">−</button><output id="netZoom" aria-label="Текущий масштаб">100%</output><button id="netZoomIn" type="button" aria-label="Увеличить масштаб">+</button><button type="button" id="netFit">Весь граф</button></div>
+<div id="netCanvas"><svg id="netSvg" xmlns="http://www.w3.org/2000/svg" role="group" tabindex="0" aria-label="Индивиды и их направленные связи"></svg></div>
+<section id="netInspection" hidden><div id="netEdgePicker"><label for="netEdge">Выбрать связь</label><select id="netEdge"></select></div>
+<div id="netEvidence" aria-live="polite"></div><button id="netInspectNode" type="button" hidden>Показать связи этого индивида</button></section>
+<details class="stage-method"><summary>Как строится граф</summary><p>Стрелка направлена от субъекта к объекту. Нажмите на узел, чтобы увидеть его IRI. Нажмите на стрелку, чтобы увидеть IRI связи и обоих узлов, а также файл-источник или правило вывода. Колесо мыши и жест двумя пальцами меняют масштаб. Чтобы переместить граф, перетащите его. Кнопка «Показать связи этого индивида» подбирает масштаб для узла и его соседей. «Весь граф» возвращает общий вид.</p>
+<p>Браузер выводит связи по именованным надсвойствам, обратным, эквивалентным, симметричным и транзитивным свойствам, а также по цепочкам именованных свойств. Полный вывод OWL DL, правила SWRL и создание новых индивидов здесь не выполняются.</p>
+<p id="networkExchangeHelp" hidden>Для XML обмена учитываются разрешённые ссылки на индивидов. Вложенность можно включить отдельно. Она показывает структуру XML и не участвует в логическом выводе.</p></details>
+</section></main>
+<script type="application/json" id="referenceData">{"stages":[]}</script>
+<script>"use strict";
+
+const RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
+const RDFS = "http://www.w3.org/2000/01/rdf-schema#";
+const OWL = "http://www.w3.org/2002/07/owl#";
+const XML_NS = "http://www.w3.org/XML/1998/namespace";
+
+function parseXML(file) {
+  const doc = new DOMParser().parseFromString(file.xml, "application/xml");
+  if (doc.querySelector("parsererror")) throw Error(file.name + " — ошибка синтаксиса XML.");
+  if (doc.doctype) throw Error(file.name + " — ожидается XML без DTD.");
+  return doc.documentElement;
+}
+
+function rdfIdentifiers(root, file) {
+  const absolute = /^[a-z][a-z0-9+.-]*:/i;
+  const header = root.getElementsByTagNameNS(OWL, "Ontology")[0];
+  const description = header || Array.from(root.children).find(node => Array.from(node.children).some(
+    prop => prop.namespaceURI === RDF && prop.localName === "type" && prop.getAttributeNS(RDF, "resource") === OWL + "Ontology"));
+  const ontologyIRI = description?.getAttributeNS(RDF, "about") || "";
+  const defaultBase = absolute.test(ontologyIRI) ? ontologyIRI : "";
+  const bases = new WeakMap();
+  function resolve(value, base) {
+    if (absolute.test(value)) return value;
+    if (!value) return base;
+    if (!base) throw Error(file.name + " — для относительных IRI укажите xml:base или абсолютный IRI онтологии.");
+    if (value.startsWith("#")) return base.split("#")[0] + value;
+    try { return new URL(value, base).href; }
+    catch { throw Error(file.name + " — невозможно разрешить относительный IRI «" + value + "» от «" + base + "»."); }
+  }
+  function baseOf(node) {
+    if (!node) return defaultBase;
+    if (!bases.has(node)) {
+      const own = node.getAttributeNS(XML_NS, "base");
+      const parent = baseOf(node.parentElement);
+      bases.set(node, own === null ? parent : resolve(own, parent));
+    }
+    return bases.get(node);
+  }
+  function subject(node) {
+    const about = node.getAttributeNS(RDF, "about");
+    if (about !== null) return resolve(about, baseOf(node));
+    const id = node.getAttributeNS(RDF, "ID");
+    return id ? resolve("#" + id, baseOf(node)) : "";
+  }
+
+  return {resolve, baseOf, subject, header};
+}
+
+function readOntology(file, root = parseXML(file)) {
+  if (root.namespaceURI !== RDF || root.localName !== "RDF") {
+    throw Error(file.name + " — для модели нужен файл в формате RDF/XML с корнем rdf:RDF.");
+  }
+  const {resolve, baseOf, subject, header} = rdfIdentifiers(root, file);
+  const classes = Object.create(null), individuals = new Set(), edges = new Map(), parents = new Map();
+  function edge(graph, child, parent) {
+    if (!graph.has(child)) graph.set(child, new Set());
+    graph.get(child).add(parent);
+  }
+  for (const node of root.querySelectorAll("*")) {
+    if (!node.hasAttributeNS(RDF, "about") && !node.hasAttributeNS(RDF, "ID")) continue;
+    const iri = subject(node);
+    if (!iri) continue;
+    let isClass = (node.namespaceURI === OWL || node.namespaceURI === RDFS) && node.localName === "Class";
+    let isIndividual = node.namespaceURI === OWL && node.localName === "NamedIndividual";
+    let label = "", comment = "";
+    for (const axiom of node.children) {
+      const predicate = axiom.namespaceURI + axiom.localName;
+      if (predicate === RDFS + "label" && !label) label = axiom.textContent.trim();
+      if (predicate === RDFS + "comment" && !comment) comment = axiom.textContent.trim();
+      if (![RDF + "type", RDFS + "subClassOf", OWL + "equivalentClass"].includes(predicate)) continue;
+      const resource = axiom.getAttributeNS(RDF, "resource");
+      const nested = axiom.firstElementChild;
+      let target = "";
+      if (resource !== null) target = resolve(resource, baseOf(axiom));
+      else if (axiom.childElementCount === 1 && [OWL + "Class", RDF + "Description"].includes(nested.namespaceURI + nested.localName)) {
+        target = subject(nested);
+      }
+      if (!target) continue;
+      if (predicate === RDF + "type") {
+        isClass ||= target === OWL + "Class" || target === RDFS + "Class";
+        isIndividual ||= target === OWL + "NamedIndividual";
+      } else {
+        edge(edges, iri, target);
+        if (predicate === RDFS + "subClassOf") edge(parents, iri, target);
+        else edge(edges, target, iri);
+      }
+    }
+    if (isClass) classes[iri] = (label || classes[iri] || comment).replace(/\s+/g, " ");
+    if (isIndividual) individuals.add(iri);
+  }
+  return {classes, edges, parents, individuals, namespace: (header && subject(header) || baseOf(root)).replace(/[#/]$/, "")};
+}
+
+function centralPaths(start, edges, central) {
+  const previous = new Map([[start, null]]), queue = [start];
+  const paths = Object.create(null);
+  for (let i = 0; i < queue.length; i++) {
+    const current = queue[i];
+    if (Object.hasOwn(central, current)) {
+      const path = [];
+      for (let step = current; step !== null; step = previous.get(step)) path.push(step);
+      paths[current] = path.reverse();
+    }
+    for (const parent of [...(edges.get(current) || [])].sort()) {
+      if (!previous.has(parent)) { previous.set(parent, current); queue.push(parent); }
+    }
+  }
+  return paths;
+}
+
+function compileModels(config) {
+  if (!config.central) throw Error("Выберите центральную модель.");
+  const center = config.central.graph || readOntology(config.central);
+  const central = center.classes, iris = Object.keys(central);
+  if (!iris.length && !config.central.derived) throw Error(config.central.name + " — нет объявлений именованных классов.");
+  const result = {
+    central, stages: Object.create(null), centralIndex: classIndex(iris),
+    centralParents: Object.fromEntries(iris.map(i => [i, [...(center.parents.get(i) || [])].filter(p => Object.hasOwn(central, p))])),
+    centralPaths: Object.fromEntries(iris.map(i => [i, centralPaths(i, center.edges, central)]))
+  };
+  for (const slot of config.stages) {
+    if (!slot.title.trim()) throw Error("Укажите название для каждой стадии.");
+    const graphs = {central: center}, modelFiles = {central: config.central.name};
+    for (const role of ["stage", "reverse", "forward"]) {
+      if (slot[role]) { graphs[role] = slot[role].graph || readOntology(slot[role]); modelFiles[role] = slot[role].name; }
+    }
+    const classes = graphs.stage?.classes || Object.create(null);
+    if (graphs.stage && !slot.stage.derived && !Object.keys(classes).length) throw Error(slot.stage.name + " — в модели стадии нет именованных классов.");
+    const edges = new Map(), sources = Object.create(null), terms = new Set();
+    for (const role of ["stage","reverse","forward","central"]) {
+      const graph = graphs[role];
+      if (!graph) continue;
+      const mapping = role === "forward" || role === "reverse";
+      if (mapping) for (const term of Object.keys(graph.classes)) terms.add(term);
+      for (const [child, parents] of graph.edges) {
+        if (mapping) terms.add(child);
+        for (const parent of parents) {
+          if (mapping) terms.add(parent);
+          if (Object.hasOwn(central, child) && !Object.hasOwn(central, parent)) continue;
+          if (!edges.has(child)) edges.set(child, new Set());
+          edges.get(child).add(parent);
+          const outgoing = sources[child] ||= Object.create(null);
+          (outgoing[parent] ||= []).push(role);
+        }
+      }
+    }
+    const ns = graphs.stage?.namespace;
+    const mappingTerms = [...terms].filter(i => !Object.hasOwn(classes, i) && !Object.hasOwn(central, i)
+      && (!ns || i.startsWith(ns + "#") || i.startsWith(ns + "/")));
+    const pairs = Object.create(null);
+    for (const i of iris) {
+      const partners = [...(graphs.forward?.edges.get(i) || [])].filter(c => Object.hasOwn(classes,c) && graphs.reverse?.edges.get(c)?.has(i));
+      if (partners.length) pairs[i] = partners.sort();
+    }
+    const starts = [...Object.keys(classes), ...mappingTerms];
+    result.stages[slot.key] = {title:slot.title.trim(), roots:new Set(slot.root.trim() ? [slot.root.trim()] : []),
+      classes, individuals:[...(graphs.stage?.individuals || [])], modelFiles, pairs, sources,
+      index:classIndex(Object.keys(classes)), mappingIndex:classIndex(mappingTerms),
+      paths:Object.fromEntries(starts.map(i=>[i,centralPaths(i,edges,central)]))};
+  }
+  return result;
+}
+
+"use strict";
+let bundle;
+const $ = id => document.getElementById(id);
+const localName = iri => iri.split(iri.includes("#") || iri.includes("/") ? /[#/]/ : ":").pop();
+const number = value => value.toLocaleString("ru-RU");
+const compare = (a, b) => a.localeCompare(b, "ru", {numeric: true});
+function element(tag, value, css) {
+  const node = document.createElement(tag);
+  if (value !== undefined) node.textContent = value;
+  if (css) node.className = css;
+  return node;
+}
+
+function classIndex(iris) {
+  const index = new Map();
+  for (const iri of iris) {
+    const name = localName(iri);
+    if (!index.has(name)) index.set(name, []);
+    index.get(name).push(iri);
+  }
+  return index;
+}
+
+function matching(index, node) {
+  const candidates = index.get(node.localName) || [];
+  const ns = node.namespaceURI;
+  if (!ns) return candidates;
+  const prefixes = /[#/:]$/.test(ns) ? [ns] : [ns + "#", ns + "/"];
+  return candidates.filter(iri => prefixes.some(prefix => iri === prefix + node.localName));
+}
+
+function resolveType(node, stage, model) {
+  const declared = matching(stage.index, node);
+  const type = declared.length === 1 ? declared[0] : "";
+  const reason = type ? "" : declared.length ? "Несколько классов стадии с таким именем"
+    : "Нет точного имени в модели стадии";
+  const candidates = declared.length ? declared : matching(stage.mappingIndex, node);
+  const direct = matching(model.centralIndex, node);
+  let center = {paths: {}, basis: "", start: "", reason: ""};
+  if (candidates.length > 1) {
+    center.reason = "Неоднозначное имя класса стадии или сопоставления";
+  } else {
+    const start = candidates[0];
+    const paths = stage.paths[start];
+    if (paths && Object.keys(paths).length) {
+      const basis = Object.hasOwn(model.central, start) ? "Общий IRI в модели стадии и центральной модели"
+        : type ? "Класс стадии и путь по именованным аксиомам" : "Имя класса из файла сопоставления и путь по аксиомам";
+      center = {start, paths, basis};
+    } else if (direct.length === 1) {
+      const iri = direct[0];
+      center = {start: iri, paths: model.centralPaths[iri], basis: "Точное имя тега в центральной модели"};
+    } else {
+      center.reason = direct.length ? "Несколько совпадений имени в центральной модели"
+        : start ? "Путь из класса в центр не найден. Точного имени в центре нет"
+        : "Имя отсутствует в модели стадии, классах сопоставлений и центральном словаре";
+    }
+  }
+  return {type, reason, center};
+}
+
+function centralEvidence(record, target) {
+  const stage = bundle.stages[record.stage];
+  const {start, paths, basis} = record.center;
+  const path = paths[target];
+  const files = new Set();
+  for (let i = 1; i < path.length; i++) {
+    for (const role of stage.sources[path[i-1]]?.[path[i]] || ["central"]) files.add(stage.modelFiles[role]);
+  }
+  if (Object.hasOwn(bundle.central, start)) files.add(stage.modelFiles.central);
+  const partners = stage.pairs[start] || [];
+  if (partners.length) {
+    files.add(stage.modelFiles.forward);
+    files.add(stage.modelFiles.reverse);
+  }
+  return {basis, path: path.join(" → "), partners: partners.join(" · "), files: [...files].join(" · ")};
+}
+
+function reliableIRI(value) {
+  if (!value || !/^[a-z][a-z0-9+.-]*:[^\s<>{}"|^\x60\\]+$/i.test(value)) return false;
+  try { new URL(value); return true; } catch { return false; }
+}
+
+function readDocument(file, model, stage) {
+  const root = parseXML(file);
+  if (root.namespaceURI === RDF || root.namespaceURI === OWL) {
+    throw Error(file.name + " — выбран файл онтологии. Здесь нужен XML с объектами.");
+  }
+  const records = [];
+  function visit(node, path, parent = null) {
+    const raw = node.getAttribute("iri");
+    const value = (raw || "").trim();
+    const iri = reliableIRI(value) ? value : "";
+    const tag = node.namespaceURI ? "{" + node.namespaceURI + "}" + node.localName : node.localName;
+    const xmlIds = {};
+    for (const attr of ["id", "ID", "xml:id"]) {
+      const identifier = node.getAttribute(attr)?.trim();
+      if (identifier) xmlIds[attr] = identifier;
+    }
+    const refs = Array.from(node.attributes)
+      .filter(attr => !["iri","id","ID","xml:id","name"].includes(attr.name) && attr.namespaceURI !== "http://www.w3.org/2000/xmlns/")
+      .map(attr => ({localName:attr.localName,namespaceURI:attr.namespaceURI,value:attr.value.trim()}));
+    const record = {file: file.name, stage, path, tag, raw, iri, parent, xmlIds, refs, exchange:true,
+      name: (node.getAttribute("name") || "").trim(), ...resolveType(node, model.stages[stage], model)};
+    records.push(record);
+    const siblings = new Map();
+    for (const child of node.children) {
+      const n = (siblings.get(child.nodeName) || 0) + 1;
+      siblings.set(child.nodeName, n);
+      visit(child, path + "/" + child.nodeName + "[" + n + "]", record);
+    }
+  }
+  visit(root, "/" + root.nodeName + "[1]");
+  return {name: file.name, root: root.localName, stage, records};
+}
+
+let documents = [];
+let state, selected = "", issueTab = false;
+function makeRow(key, title, label) {
+  return {key, title, label, hits: [], ids: new Set(), sum: 0, local: 0};
+}
+function addHit(row, record, members) {
+  row.hits.push(record);
+  const id = record.id || record.iri;
+  if (!id) {
+    row.local++;
+    return;
+  }
+  row.ids.add(id);
+  if (!members.has(row)) members.set(row,new Set());
+  members.get(row).add(id);
+}
+function directCentralTypes(docs) {
+  const byIndividual = new Map();
+  for (const doc of docs) for (const record of doc.records) {
+    // An unidentified occurrence can only be classified using its own evidence.
+    const key = record.id || record.iri || record;
+    if (!byIndividual.has(key)) byIndividual.set(key, new Set());
+    const types = byIndividual.get(key);
+    for (const iri of Object.keys(record.center.paths)) types.add(iri);
+  }
+  for (const types of byIndividual.values()) {
+    for (const iri of [...types]) {
+      for (const ancestor of Object.keys(bundle.centralPaths[iri])) {
+        // Mutual reachability denotes equivalence, not a strictly broader class.
+        if (!Object.hasOwn(bundle.centralPaths[ancestor], iri)) types.delete(ancestor);
+      }
+    }
+  }
+  return byIndividual;
+}
+
+function aggregate(mode) {
+  const central = mode !== "stage";
+  const direct = mode === "direct" ? directCentralTypes(documents) : null;
+  const catalog = central ? bundle.central : bundle.stages.current.classes;
+  const rows = new Map(), issues = new Map(), assigned = new Set(), typesByIRI = new Map();
+  for (const [iri, label] of Object.entries(catalog)) {
+    rows.set(iri,makeRow(iri,localName(iri),label));
+  }
+  let sum = 0, local = 0;
+  for (const doc of documents) {
+    // Count an individual once per class and file, even with multiple classification paths.
+    const members = new Map(), classified = new Set();
+    for (const record of doc.records) {
+      const id = record.id || record.iri;
+      if (!id) local++;
+      if (record.type && record.iri) {
+        if (!typesByIRI.has(record.iri)) typesByIRI.set(record.iri,new Set());
+        typesByIRI.get(record.iri).add(record.type);
+      }
+      const targets = central ? Object.keys(record.center.paths) : record.type ? [record.type] : [];
+      if (!targets.length) {
+        const reason = central ? record.center.reason : record.reason;
+        const key = JSON.stringify([record.stage,record.tag,reason]);
+        if (!issues.has(key)) issues.set(key,makeRow(key,record.tag,reason));
+        addHit(issues.get(key),record,members);
+        continue;
+      }
+      const kept = direct?.get(id || record);
+      for (const target of targets) {
+        if (kept && !kept.has(target)) continue;
+        addHit(rows.get(target),record,members);
+        if (id) {
+          assigned.add(id);
+          classified.add(id);
+        }
+      }
+    }
+    for (const [row,ids] of members) row.sum += ids.size;
+    sum += classified.size;
+  }
+  return {mode, central, rows, issues, assigned, typesByIRI, sum, local};
+}
+
+function selectRow(row, focus = false) {
+  if (!focus && row?.key !== selected) $("objectRows").closest(".scroll").scrollTop = 0;
+  selected = row?.key || "";
+  $("objects").scrollTop = 0;
+  const query = $("objectSearch").value.trim();
+  $("findObject").value = row && query && !matchesClass(row,query.toLocaleLowerCase("ru")) ? query : "";
+  for (const tr of $("objectRows").children) {
+    const active = tr.dataset.key === selected;
+    tr.classList.toggle("selected",active);
+    tr.querySelector("button").setAttribute("aria-pressed",String(active));
+  }
+  renderDetails();
+  if (focus && window.matchMedia("(max-width: 940px)").matches) $("detail").scrollIntoView({block:"start"});
+}
+
+function groupIndividuals(records, includeUnidentified = false) {
+  const groups = new Map();
+  for (const record of records) {
+    if (!record.id && !record.iri && !includeUnidentified) continue;
+    const key = record.id || record.iri || JSON.stringify([record.stage, record.file, record.path]);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(record);
+  }
+  return groups;
+}
+
+function individualNames(records) {
+  return [...new Set(records.map(r => r.name).filter(Boolean))];
+}
+
+function renderDetails() {
+  const row = (issueTab ? state.issues : state.rows).get(selected);
+  $("detailTitle").textContent = row ? (issueTab ? row.title : stageName(row)) : "Индивиды";
+  $("detailIri").textContent = row && !issueTab ? row.key : "";
+  $("detailInfo").textContent = row ? (issueTab ? row.label+" · " : "")
+    + "Различных индивидов: "+number(row.ids.size)+(row.local ? " · Без IRI: "+number(row.local) : "")
+    : "Подходящих строк нет.";
+  $("findObject").hidden = !row?.hits.length;
+  const container = $("objects");
+  container.replaceChildren();
+  if (!row?.hits.length) {
+    if (row) container.append(element("p","В выбранных документах записей этого класса нет.","caption"));
+    return;
+  }
+  const groups = groupIndividuals(row.hits, true);
+  const query = $("findObject").value.trim().toLowerCase();
+  const fragment = document.createDocumentFragment();
+  for (const records of groups.values()) {
+    if (!records.some(r => [r.iri,r.name,r.file,r.path,r.raw,r.id].join(" ").toLowerCase().includes(query))) continue;
+    const first = records[0], item = element("details",undefined,"item"), summary = element("summary");
+    const names = individualNames(records).join(" / ");
+    summary.append(element("strong", names || (first.iri ? localName(first.iri) : first.id ? "Анонимный индивид" : first.tag)),
+      element("span", first.iri || missingIRI(first), "iri"),
+      element("small", [...new Set(records.map(r=>r.file))].join(", ") + " · записей: " + records.length));
+    item.append(summary);
+    item.addEventListener("toggle", () => {
+      if (!item.open || item.children.length > 1) return;
+      const observed = first.iri ? state.typesByIRI.get(first.iri) : null;
+      if (observed?.size > 1) {
+        item.append(element("div","Классы в исходных моделях: " + [...observed].sort().join(" · "),"path"));
+      }
+      for (const r of records) {
+        const part = element("div",undefined,"record");
+        part.append(element("strong",r.file));
+        if (r.exchange) {
+          part.append(element("div",r.path,"path"),element("div","Имя в файле: " + (r.name || "—")));
+          if (r.parent) part.append(element("div","Родитель: " + r.parent.tag + " · " + (r.parent.iri || r.parent.path),"path"));
+          part.append(element("div","Тег: " + r.tag,"path"));
+        }
+        part.append(element("div",r.type ? "Исходный класс: " + r.type : r.reason,"path"));
+        if (state.central && !issueTab) {
+          const proof = centralEvidence(r, row.key);
+          part.append(element("div","Основание: " + proof.basis),
+            element("div","Путь к центральному классу: " + proof.path,"path"));
+          if (proof.partners) part.append(element("div","Класс стадии по встречным аксиомам: " + proof.partners,"path"));
+          part.append(element("div","Источники: " + proof.files));
+        }
+        if (r.iri && bundle.stages[r.stage].individuals.includes(r.iri)) {
+          part.append(element("div","IRI явно объявлен как owl:NamedIndividual в модели стадии."));
+        }
+        item.append(part);
+      }
+    });
+    fragment.append(item);
+  }
+  if (!fragment.childNodes.length) fragment.append(element("p","Совпадений нет.","caption"));
+  container.append(fragment);
+}
+function missingIRI(r) {
+  if (r.id) return r.id;
+  if (r.raw === null) return "Атрибут iri отсутствует";
+  if (!r.raw.trim()) return "Пустой атрибут iri";
+  return "Значение без надёжного IRI: " + r.raw;
+}
+const treeNodes = [];
+let openBeforeSearch = null;
+let treeUsed = 0;
+
+function renderTreeMembers(node) {
+  const panel = node.panel;
+  const row = node.directOnly ? node.directRow : node.row;
+  panel.replaceChildren();
+  if (!row.ids.size) {
+    panel.append(element("p", node.directOnly ? "У класса нет прямых индивидов в выборке." : "В этой ветви нет индивидов в выборке.", "caption"));
+    return;
+  }
+  const list = element("ol", undefined, "individual-list");
+  const title = node.directOnly ? "Прямые индивиды" : "Индивиды ветви";
+  panel.append(element("strong", title + " · " + number(row.ids.size)));
+  list.setAttribute("aria-label", title + " · " + localName(node.iri));
+  for (const [iri, records] of groupIndividuals(row.hits)) {
+    const entry = element("li");
+    const names = individualNames(records);
+    entry.append(element("strong", names[0] || "Без имени"));
+    const identifiers = new Map([[records[0].iri ? "IRI" : "Локальный узел RDF", new Set([iri])]]);
+    for (const record of records) {
+      for (const [attr, value] of Object.entries(record.xmlIds)) {
+        if (!identifiers.has(attr)) identifiers.set(attr, new Set());
+        identifiers.get(attr).add(value);
+      }
+    }
+    const fields = element("dl");
+    for (const [field, values] of identifiers) {
+      fields.append(element("dt", field));
+      fields.append(element("dd", [...values].join(" · ")));
+    }
+    entry.append(fields);
+    if (names.length > 1) {
+      const aliases = element("details", undefined, "individual-aliases");
+      aliases.append(element("summary", "Другие имена (" + (names.length - 1) + ")"),
+        element("p", names.slice(1).join(" · ")));
+      entry.append(aliases);
+    }
+    list.append(entry);
+  }
+  panel.append(list);
+}
+
+function showTreeMembers(node, open, directOnly = false) {
+  node.directOnly = directOnly;
+  node.memberButton.setAttribute("aria-expanded", String(open && !directOnly));
+  node.direct.setAttribute("aria-expanded", String(open && directOnly));
+  node.panel.hidden = !open;
+  if (open) renderTreeMembers(node);
+  else node.panel.replaceChildren();
+}
+
+function showBranch(node, open) {
+  node.subtree.hidden = !open;
+  node.arrow.setAttribute("aria-expanded", String(open));
+}
+
+function buildTree() {
+  const parents = bundle.centralParents;
+  const classes = Object.keys(parents).sort((a,b) => compare(localName(a), localName(b)) || compare(a,b));
+  const children = new Map(classes.map(iri => [iri, []]));
+  for (const iri of classes) for (const parent of parents[iri]) children.get(parent).push(iri);
+  const reached = new Set();
+
+  function appendNode(list, iri, ancestors, parentIRI = null) {
+    reached.add(iri);
+    const item = element("li");
+    item.dataset.iri = iri;
+    const expandable = children.get(iri).length > 0 && !ancestors.has(iri);
+    const line = element("div", undefined, "tree-line");
+    const memberButton = element("button", undefined, "tree-class");
+    memberButton.setAttribute("aria-expanded", "false");
+    const name = element("span", localName(iri), "tree-name");
+    name.title = iri;
+    const label = bundle.central[iri];
+    if (label && label !== localName(iri)) name.append(element("small", label));
+    const count = element("span", "", "tree-count");
+    const direct = element("button", "", "tree-direct");
+    count.title = "Индивиды ветви";
+    direct.title = "Прямые индивиды";
+    memberButton.append(name, count);
+    const panel = element("div", undefined, "tree-members");
+    panel.hidden = true;
+    const node = {iri, parentIRI, item, count, direct, panel, memberButton, children: [], row: null,
+      arrow: null, subtree: null, search: (iri + " " + label).toLowerCase()};
+    item.append(line, panel);
+    if (expandable) {
+      node.arrow = element("button", undefined, "tree-arrow");
+      node.arrow.setAttribute("aria-label", "Подклассы " + localName(iri));
+      node.subtree = element("ul");
+      line.append(node.arrow);
+      item.append(node.subtree);
+      showBranch(node, ancestors.size === 0);
+      node.arrow.onclick = () => showBranch(node, node.subtree.hidden);
+      ancestors.add(iri);
+      for (const child of children.get(iri)) node.children.push(appendNode(node.subtree, child, ancestors, iri));
+      ancestors.delete(iri);
+    } else {
+      line.append(element("span", undefined, "tree-spacer"));
+    }
+    line.append(memberButton, direct);
+    panel.id = "tree-members-" + treeNodes.length;
+    memberButton.setAttribute("aria-controls", panel.id);
+    direct.setAttribute("aria-controls", panel.id);
+    direct.setAttribute("aria-expanded", "false");
+    memberButton.onclick = () => showTreeMembers(node, panel.hidden || node.directOnly);
+    direct.onclick = () => showTreeMembers(node, panel.hidden || !node.directOnly, true);
+    list.append(item);
+    treeNodes.push(node);
+    return node;
+  }
+
+  const list = $("classTree");
+  for (const iri of classes) if (!parents[iri].length) appendNode(list, iri, new Set());
+  // A cyclic component may have no root among its declared classes.
+  for (const iri of classes) if (!reached.has(iri)) appendNode(list, iri, new Set());
+}
+
+function filterTree() {
+  const query = $("treeSearch").value.trim().toLowerCase();
+  if (query && !openBeforeSearch) {
+    openBeforeSearch = new Set(treeNodes.filter(n => n.subtree && !n.subtree.hidden));
+  }
+  const matches = new Set();
+  // Nodes are in postorder, so matching descendants keep their ancestry visible.
+  for (const node of treeNodes) {
+    const matched = query && node.search.includes(query);
+    if (matched) matches.add(node.iri);
+    const hasChild = node.children.some(child => !child.item.hidden);
+    node.item.hidden = Boolean(query && !matched && !hasChild);
+    if (node.subtree && query) showBranch(node, hasChild);
+    else if (node.subtree && openBeforeSearch) showBranch(node, openBeforeSearch.has(node));
+  }
+  if (!query) openBeforeSearch = null;
+  const total = Object.keys(bundle.central).length;
+  $("treeXlsx").disabled = !treeNodes.some(node => !node.item.hidden);
+  $("treeStatus").textContent = query
+    ? (matches.size ? "Найдено классов — " + number(matches.size) : "Совпадений нет.")
+    : "Классов в модели — " + number(total) + " · С индивидами в выборке — " + number(treeUsed);
+}
+
+function refreshTree() {
+  if (!treeNodes.length) buildTree();
+  const rows = rowsFor("central");
+  // OWL can explicitly type the same individual as both parent and child.
+  // Only legacy exchange documents need a projected central class.
+  const directRows = rowsFor(stageAnalysis.knownStage ? "direct" : "stage");
+  $("treeDirectHelp").textContent = stageAnalysis.knownStage
+    ? "Прямые индивиды относятся к этому классу по наиболее конкретному сопоставлению."
+    : "У прямых индивидов этот класс указан явно.";
+  treeUsed = 0;
+  for (const row of rows.values()) if (row.ids.size) treeUsed++;
+  for (const node of treeNodes) {
+    node.row = rows.get(node.iri);
+    const count = node.row.ids.size;
+    node.directRow = directRows.get(node.iri);
+    const directCount = node.directRow.ids.size;
+    if (!node.panel.hidden) renderTreeMembers(node);
+    node.count.textContent = number(count);
+    node.count.classList.toggle("zero", count === 0);
+    node.direct.textContent = number(directCount);
+    node.direct.classList.toggle("zero", directCount === 0);
+    node.direct.setAttribute("aria-label", "Прямые индивиды · " + (bundle.central[node.iri] || localName(node.iri)) + " · " + number(directCount));
+  }
+  filterTree();
+}
+
+function showPage() {
+  if (!stageViews) return;
+  const tree = location.hash === "#tree";
+  const network = location.hash === "#individuals";
+  const objects = !tree && !network;
+  $("objectPage").hidden = $("openStage").hidden = !objects;
+  $("networkPage").hidden = !network;
+  $("treePage").hidden = !tree;
+  $("stageFilters").hidden = !objects;
+  $("setSummary").hidden = objects;
+  for (const id of ["objectLink", "treeLink", "networkLink"]) $(id).removeAttribute("aria-current");
+  $(objects ? "objectLink" : tree ? "treeLink" : "networkLink").setAttribute("aria-current", "page");
+  if (objects && $("objectFiles").childElementCount) renderStageChart();
+  if (tree) refreshTree();
+  if (network) openNetwork();
+}
+
+$("treeSearch").oninput = filterTree;
+$("treeXlsx").onclick = () => {
+  const rows = [];
+  // Follow each occurrence in the displayed tree. A class can have several paths.
+  function visit(node, ancestors) {
+    if (node.item.hidden) return;
+    const name = bundle.central[node.iri] || localName(node.iri) || node.iri;
+    const path = [...ancestors, name];
+    rows.push({name, level:path.length, path:path.join(" → "), count:node.row.ids.size,
+      directCount:node.directRow.ids.size, iri:node.iri});
+    for (const child of node.children) visit(child, path);
+  }
+  for (const node of treeNodes) if (node.parentIRI === null) visit(node, []);
+  downloadBlob(treeWorkbook(rows, $("treeDirectHelp").textContent), "Дерево классов.xlsx");
+};
+$("treeExpand").onclick = () => { for (const n of treeNodes) if (n.subtree && !n.item.hidden) showBranch(n, true); };
+$("treeCollapse").onclick = () => {
+  for (const node of treeNodes) {
+    if (node.subtree) showBranch(node, false);
+    if (!node.panel.hidden) showTreeMembers(node, false);
+  }
+};
+window.addEventListener("hashchange", showPage);
+
+async function decodeFile(file) {
+  const buffer = await file.arrayBuffer(), bytes = new Uint8Array(buffer);
+  let encoding = "utf-8";
+  if (bytes[0] === 255 && bytes[1] === 254 || bytes[0] === 60 && bytes[1] === 0) encoding = "utf-16le";
+  else if (bytes[0] === 254 && bytes[1] === 255 || bytes[0] === 0 && bytes[1] === 60) encoding = "utf-16be";
+  else {
+    const head = new TextDecoder("ascii").decode(bytes.slice(0,250));
+    encoding = head.match(/^\s*<\?xml[^?]*encoding\s*=\s*["']([^"']+)/i)?.[1] || encoding;
+  }
+  try {
+    return {name:file.name, xml:new TextDecoder(encoding,{fatal:true}).decode(buffer)};
+  } catch {
+    throw Error(file.name + " — не удалось прочитать текст в кодировке " + encoding + ".");
+  }
+}
+
+$("mode").onchange = () => {
+  chartPath = [];
+  issueTab = false;
+  refreshReport();
+};
+$("classes").onclick = () => { issueTab = false; filterStageRows(); };
+$("issues").onclick = () => { issueTab = true; filterStageRows(); };
+$("findObject").oninput = renderDetails;
+$("csv").onclick = () => {
+  const header = ["Название","IRI класса","Описание","Различных индивидов","Без надёжного IRI","Записей","Количество индивидов"];
+  const lines = [header,...stageRows.map(r=>[r.title,issueTab ? "" : r.key,r.label,r.ids.size,r.local,r.hits.length,r.sum])];
+  saveCSV(lines, issueTab ? "unmatched.csv" : "classes.csv");
+};
+$("recordsCsv").onclick = () => {
+  const lines = [["Стадия","Файл","Путь или идентификатор","Тип или тег","Имя","Исходный IRI","IRI индивида","Исходный класс",
+    "Класс в таблице","Причина без соответствия","Путь родителя","IRI родителя",
+    "Основание классификации","Путь к центральному классу","Класс стадии по встречным аксиомам","Файлы аксиом"]];
+  for (const row of stageRows) for (const r of row.hits) {
+    const proof = state.central && !issueTab ? centralEvidence(r, row.key) : {};
+    lines.push([bundle.stages[r.stage].title,r.file,r.path,r.tag,r.name,r.raw || "",r.iri,r.type,
+      issueTab ? "" : row.key,issueTab ? row.label : "",r.parent?.path || "",r.parent?.iri || "",
+      proof.basis || "",proof.path || "",proof.partners || "",proof.files || ""]);
+  }
+  saveCSV(lines, "class-records.csv");
+};
+function saveCSV(lines, filename) {
+  const quote = value => {
+    const s = String(value);
+    return '"' + (/^[=+@\-\t\r]/.test(s) ? "'" : "") + s.replaceAll('"','""') + '"';
+  };
+  const blob = new Blob(["\ufeff" + lines.map(line=>line.map(quote).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+  downloadBlob(blob, filename);
+}
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob), a = element("a");
+  a.href = url; a.download = filename; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
+"use strict";
+
+const referenceConfig = JSON.parse($("referenceData").textContent);
+const knownStages = new Map(referenceConfig.stages.map(slot => [slot.root, slot]));
+const referenceRoles = {forward:"Прямое сопоставление",reverse:"Обратное сопоставление"};
+
+// The class report, network and central hierarchy use the same list of documents.
+// Separate reference ontologies supply classification rules, never observations.
+function prepareViews(files, references, analysis) {
+  const known = analysis.knownStage;
+  const graphs = files.filter(model => model.graph).map(model => model.graph);
+  if (analysis.stageOntology) graphs.push(analysis.stageOntology);
+  const localGraph = {classes:Object.fromEntries(analysis.classes), parents:new Map(), edges:new Map(), individuals:new Set(),namespace:""};
+  for (const graph of graphs) {
+    for (const kind of ["parents","edges"]) for (const [child,parents] of graph[kind]) {
+      if (!localGraph[kind].has(child)) localGraph[kind].set(child,new Set());
+      for (const parent of parents) localGraph[kind].get(child).add(parent);
+    }
+    for (const id of graph.individuals) localGraph.individuals.add(id);
+  }
+  const local = {name:"Иерархия выбранных моделей",graph:localGraph,derived:true};
+  const central = known ? referenceConfig.central : local;
+  const stage = known && files.every(f => f.exchange) ? {...known.stage,graph:analysis.stageOntology} : local;
+  const slot = {key:"current", title:known?.title || "Выбранная стадия", root:known?.root || "",stage,
+    forward:references.forward || known?.forward,reverse:references.reverse || known?.reverse};
+  const model = compileModels({central, stages:[slot]});
+  const docs = files.map((source,i) => {
+    const indexed = analysis.models[i], name = indexed.name;
+    if (source.exchange) return readDocument({name,xml:source.xml},model,slot.key);
+    const records = [];
+    function record(id,type,classified) {
+      const paths = model.stages.current.paths[type] || model.centralPaths[type] || {};
+      const iri = id.startsWith("_:") ? "" : id;
+      records.push({stage:slot.key,file:name,path:id,tag:type || "owl:NamedIndividual",raw:iri || null,iri,
+        id:iri || i+"/"+id,xmlIds:{},name:source.labels.get(id)?.text || "",type:classified ? type : "",reason:"Не указан тип индивида",
+        center:{paths,start:type,basis:"Явный тип индивида в OWL",reason:"Нет пути от типа индивида к центральной модели"}});
+    }
+    for (const [id,types] of source.types) {
+      let count = 0;
+      for (const type of types) {
+        if (analysis.classes.has(type) || Object.hasOwn(model.central,type)) {
+          record(id,type,analysis.classes.has(type));
+          count++;
+        }
+      }
+      if (!count && types.has(OWL+"NamedIndividual")) record(id,"",false);
+    }
+    return {name,stage:slot.key,records};
+  });
+  return {model,docs,classParents:localGraph.parents,centralName:central.name,relationSchemas:[...new Set([central,known?.stage,slot.forward,slot.reverse].filter(source => source && !source.derived))]};
+}
+
+function installViews(views) {
+  bundle = views.model;
+  treeNodes.length = 0;
+  openBeforeSearch = null;
+  $("classTree").replaceChildren();
+  $("treeSearch").value = "";
+  $("findObject").value = "";
+  selected = "";
+  issueTab = false;
+}
+
+function renderReferenceFields() {
+  const fields = $("projectionFiles");
+  fields.replaceChildren();
+  for (const [role,title] of Object.entries(referenceRoles)) {
+    const label = element("label",title), input = element("input"), clear = element("button","Убрать");
+    input.type = "file";
+    input.accept = ".rdf,.owl,.xml";
+    input.dataset.role = role;
+    const source = stageDraft.references[role];
+    label.append(input);
+    if (source) label.append(element("small",source.name));
+    fields.append(label);
+    if (source) {
+      clear.type = "button";
+      clear.setAttribute("aria-label","Убрать: "+title);
+      fields.append(clear);
+      clear.onclick = () => { delete stageDraft.references[role]; renderStageDraft(); };
+    }
+    input.onchange = () => {
+      if (input.files.length) { stageDraft.references[role] = input.files[0]; renderStageDraft(); }
+    };
+  }
+}
+
+"use strict";
+
+// Package the OOXML parts without compression so the standalone HTML needs no library or network.
+function workbookZip(parts) {
+  const encoder = new TextEncoder(), chunks = [], directory = [];
+  let offset = 0, directorySize = 0;
+  const crcTable = Uint32Array.from({length:256}, (_,i) => {
+    let n = i;
+    for (let bit = 0; bit < 8; bit++) n = (n >>> 1) ^ ((n & 1) ? 0xedb88320 : 0);
+    return n;
+  });
+  for (const [path,xml] of Object.entries(parts)) {
+    const name = encoder.encode(path), bytes = encoder.encode(xml);
+    let crc = 0xffffffff;
+    for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
+    crc ^= 0xffffffff;
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true);
+    local.setUint16(4,20,true);
+    local.setUint16(12,33,true); // 1980-01-01 in the DOS date format
+    local.setUint32(14,crc,true);
+    local.setUint32(18,bytes.length,true);
+    local.setUint32(22,bytes.length,true);
+    local.setUint16(26,name.length,true);
+    const central = new DataView(new ArrayBuffer(46));
+    central.setUint32(0,0x02014b50,true);
+    central.setUint16(4,20,true);
+    new Uint8Array(central.buffer).set(new Uint8Array(local.buffer,4,26),6);
+    central.setUint32(42,offset,true);
+    chunks.push(local.buffer,name,bytes);
+    directory.push(central.buffer,name);
+    offset += 30+name.length+bytes.length;
+    directorySize += 46+name.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);
+  end.setUint16(8,directory.length/2,true);
+  end.setUint16(10,directory.length/2,true);
+  end.setUint32(12,directorySize,true);
+  end.setUint32(16,offset,true);
+  return new Blob([...chunks,...directory,end.buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+
+function classWorkbook(rows) {
+  const nameCounts = new Map();
+  for (const row of rows) {
+    const name = stageName(row);
+    nameCounts.set(name,(nameCounts.get(name) || 0)+1);
+  }
+  const data = rows.map(row => {
+    const name = stageName(row);
+    const title = nameCounts.get(name)>1 ? name+" · "+row.key : name;
+    return {values: [title, row.sum, row.ids.size]};
+  });
+  return singleSheetWorkbook("Классы по моделям", ["Класс","Количество индивидов","Различных"], [56,25,25], data);
+}
+
+function singleSheetWorkbook(name, headers, widths, rows) {
+  return excelWorkbook([{name, headers, widths, rows}]);
+}
+
+function treeWorkbook(classes, directTip) {
+  let nameWidth = 58;
+  const rows = classes.map(({name, level, path, count, directCount, iri}, i) => {
+    // Excel groups at most seven levels. Visible indentation follows the full depth.
+    const depth = level - 1, indent = Math.min(depth * 3, 250);
+    nameWidth = Math.max(nameWidth, name.length + 2*indent + 6);
+    return {values:[name, count, directCount, level, path, iri], outline:Math.min(depth, 7),
+      indent, branch:classes[i+1]?.level > level};
+  });
+  return excelWorkbook([{
+    name:"Дерево классов", headers:["Класс","Индивиды ветви","Прямые индивиды","Уровень","Путь к классу","IRI класса"],
+    widths:[Math.min(nameWidth,110),23,26,14,72,60], rows, tree:true, directTip
+  }], true);
+}
+
+function excelStyles(sheetNs) {
+  const fonts = [
+    '<font><sz val="11"/><name val="Calibri"/></font>',
+    '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>',
+    '<font><b/><sz val="11"/><color rgb="FF13366B"/><name val="Calibri"/></font>',
+    '<font><sz val="11"/><color rgb="FF657790"/><name val="Calibri"/></font>'
+  ];
+  const fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>',
+    ...["174AA5","D7E6FF","EFF5FF"].map(color =>
+      '<fill><patternFill patternType="solid"><fgColor rgb="FF'+color+'"/><bgColor indexed="64"/></patternFill></fill>')];
+  const formats = ['<xf xfId="0" numFmtId="0" fontId="0" fillId="0" borderId="0"/>'];
+  const ids = new Map();
+  // Reuse a single format for cells with the same depth and role. Names stay plain text.
+  function style(font,fill,horizontal,indent=0) {
+    const key = [font,fill,horizontal,indent].join("/");
+    if (!ids.has(key)) {
+      ids.set(key,formats.length);
+      const left = horizontal === "left" ? ' indent="'+indent+'" wrapText="1"' : "";
+      formats.push('<xf xfId="0" numFmtId="0" fontId="'+font+'" fillId="'+fill+'" borderId="1" '+
+        'applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'+
+        '<alignment vertical="center" horizontal="'+horizontal+'"'+left+'/></xf>');
+    }
+    return ids.get(key);
+  }
+  function cell(row, column, isHeader, isTree) {
+    const number = typeof row.values[column] === "number";
+    if (isHeader) return style(1,2,isTree && column >= 1 && column <= 3 ? "center" : "left");
+    if (!isTree) return style(0,0,number ? "center" : "left");
+    const isCount = column === 1 || column === 2;
+    const font = row.branch && (column === 0 || isCount) ? 2 : isCount && !row.values[column] ? 3 : 0;
+    const fill = !row.indent ? 3 : row.branch ? 4 : 0;
+    return style(font,fill,number ? "center" : "left",column === 0 ? row.indent : 0);
+  }
+  function xml() {
+    return '<styleSheet xmlns="'+sheetNs+'">'+
+      '<fonts count="'+fonts.length+'">'+fonts.join("")+'</fonts>'+
+      '<fills count="'+fills.length+'">'+fills.join("")+'</fills>'+
+      '<borders count="2"><border/><border><bottom style="thin"><color rgb="FFD7E1F0"/></bottom></border></borders>'+
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+      '<cellXfs count="'+formats.length+'">'+formats.join("")+'</cellXfs>'+
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  }
+  return {cell,xml};
+}
+
+function excelWorkbook(sheets, styled = false) {
+  const sheetNs = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+  const relNs = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const pkgNs = "http://schemas.openxmlformats.org/package/2006/relationships";
+  const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml";
+  const escape = value => value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+  const column = i => String.fromCharCode(65 + i);
+  const styles = styled ? excelStyles(sheetNs) : null;
+
+  function worksheet({headers, widths, rows, tree = false, directTip}) {
+    let maxOutline = 0;
+    function encodeRow(row, index) {
+      const cells = row.values.map((value,i) => {
+        const address = column(i) + index;
+        const style = styles ? ' s="'+styles.cell(row,i,index === 1,tree)+'"' : "";
+        const start = '<c r="'+address+'"'+style;
+        return typeof value === "number" ? start+'><v>'+value+'</v></c>' :
+          start+' t="inlineStr"><is><t xml:space="preserve">'+escape(value)+'</t></is></c>';
+      });
+      maxOutline = Math.max(maxOutline,row.outline || 0);
+      const group = row.outline ? ' outlineLevel="'+row.outline+'"' : "";
+      const height = tree && index === 1 ? ' ht="24" customHeight="1"' : "";
+      return '<row r="'+index+'"'+group+height+'>'+cells.join("")+'</row>';
+    }
+    const data = [encodeRow({values:headers},1)];
+    for (const [i,row] of rows.entries()) data.push(encodeRow(row,i+2));
+    const sheetPr = maxOutline || styled ? '<sheetPr>'+(maxOutline ? '<outlinePr summaryBelow="0"/>' : "")+
+      (styled ? '<pageSetUpPr fitToPage="1"/>' : "")+'</sheetPr>' : "";
+    const format = maxOutline || tree ? '<sheetFormatPr defaultRowHeight="'+(tree ? 18 : 15)+'" outlineLevelRow="'+maxOutline+'"/>' : "";
+    const columns = widths.map((width,i) => '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+width+'" customWidth="1"/>').join("");
+    const filter = '<autoFilter ref="A1:'+column(headers.length-1)+data.length+'"/>';
+    const countTip = tree ? '<dataValidations count="2">'+
+      ['Индивиды класса и всех его подклассов.',directTip].map((tip,i) =>
+        '<dataValidation type="none" showInputMessage="1" sqref="'+column(i+1)+'1" promptTitle="'+escape(headers[i+1])+
+        '" prompt="'+escape(tip)+' Повторяющийся IRI учитывается один раз."/>').join("")+
+      '</dataValidations>' : "";
+    const pageSetup = styled ? '<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>' : "";
+    return '<worksheet xmlns="'+sheetNs+'">'+sheetPr+
+      '<sheetViews><sheetView workbookViewId="0"'+(tree ? ' showGridLines="0"' : "")+'>'+
+      '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'+
+      format+'<cols>'+columns+'</cols><sheetData>'+data.join("")+'</sheetData>'+filter+countTip+pageSetup+'</worksheet>';
+  }
+
+  const parts = {}, sheetList = [], titles = [], relationships = [], types = [];
+  function addPart(path, type, content) {
+    const id = "rId"+(relationships.length+1);
+    parts["xl/"+path] = content;
+    types.push('<Override PartName="/xl/'+path+'" ContentType="'+mime+'.'+type+'+xml"/>');
+    relationships.push('<Relationship Id="'+id+'" Type="'+relNs+'/'+type+'" Target="'+path+'"/>');
+    return id;
+  }
+  for (const [i,sheet] of sheets.entries()) {
+    const id = addPart("worksheets/sheet"+(i+1)+".xml","worksheet",worksheet(sheet));
+    const name = escape(sheet.name);
+    sheetList.push('<sheet name="'+name+'" sheetId="'+(i+1)+'" r:id="'+id+'"/>');
+    if (styled) titles.push(`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${name.replaceAll("'","''")}'!$1:$1</definedName>`);
+  }
+  if (styles) addPart("styles.xml","styles",styles.xml());
+  parts["[Content_Types].xml"] = '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+    '<Default Extension="xml" ContentType="application/xml"/>'+
+    '<Override PartName="/xl/workbook.xml" ContentType="'+mime+'.sheet.main+xml"/>'+types.join("")+'</Types>';
+  parts["_rels/.rels"] = '<Relationships xmlns="'+pkgNs+'"><Relationship Id="rId1" Type="'+relNs+'/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  parts["xl/workbook.xml"] = '<workbook xmlns="'+sheetNs+'" xmlns:r="'+relNs+'"><sheets>'+sheetList.join("")+'</sheets>'+
+    (titles.length ? '<definedNames>'+titles.join("")+'</definedNames>' : "")+'</workbook>';
+  parts["xl/_rels/workbook.xml.rels"] = '<Relationships xmlns="'+pkgNs+'">'+relationships.join("")+'</Relationships>';
+  return workbookZip(parts);
+}
+
+"use strict";
+
+const XML_CHILD = "urn:dashboard:xml:child";
+const schemaFacts = new WeakMap();
+function factsFor(source) {
+  if (source.facts) return source.facts;
+  if (!schemaFacts.has(source)) schemaFacts.set(source,readResourceFacts(source));
+  return schemaFacts.get(source);
+}
+
+function collectPropertyRules(sources) {
+  const properties = new Set(), excluded = new Set(), metaResources = new Set(), labels = new Map(), rules = [], chains = [];
+  const propertyTypes = ["ObjectProperty","TransitiveProperty","SymmetricProperty","AsymmetricProperty",
+    "InverseFunctionalProperty","ReflexiveProperty","IrreflexiveProperty"].map(s => OWL+s);
+  for (const source of sources) {
+    const {types,labels:names,links,chains:collections} = factsFor(source);
+    for (const [id,label] of names) if (!id.startsWith("_:") && !labels.has(id)) labels.set(id,label.text);
+    for (const [id,kinds] of types) {
+      if (id.startsWith("_:")) continue;
+      if ([...kinds].some(t => (t.startsWith(OWL) && t !== OWL+"NamedIndividual") || t.startsWith(RDFS) || t === RDF+"Property")) metaResources.add(id);
+      if (propertyTypes.some(t => kinds.has(t))) properties.add(id);
+      if (kinds.has(OWL+"DatatypeProperty") || kinds.has(OWL+"AnnotationProperty")) excluded.add(id);
+      if (kinds.has(OWL+"SymmetricProperty")) rules.push({from:id,to:id,flip:true,kind:"Симметричное свойство",source:source.name});
+      if (kinds.has(OWL+"TransitiveProperty")) chains.push({to:id,parts:[id,id],kind:"Транзитивное свойство",source:source.name});
+    }
+    const first = new Map(), rest = new Map(), lists = [];
+    for (const [s,p,o] of links) {
+      if (p === RDF+"first") first.set(s,o);
+      if (p === RDF+"rest") rest.set(s,o);
+      if (p === OWL+"propertyChainAxiom") lists.push([s,o]);
+      if (s.startsWith("_:") || o.startsWith("_:")) continue;
+      if (p === RDFS+"subPropertyOf") rules.push({from:s,to:o,kind:"Надсвойство",source:source.name});
+      if (p === OWL+"inverseOf" || p === OWL+"equivalentProperty") {
+        const flip = p === OWL+"inverseOf", kind = flip ? "Обратное свойство" : "Эквивалентное свойство";
+        if (flip) { properties.add(s); properties.add(o); }
+        rules.push({from:s,to:o,flip,kind,source:source.name},{from:o,to:s,flip,kind,source:source.name});
+      }
+    }
+    // Both RDF/XML collection syntax and explicit rdf:first / rdf:rest lists.
+    function chain(to,parts) {
+      if (!parts.length || parts.some(p => p.startsWith("_:")) || to.startsWith("_:")) return;
+      properties.add(to);
+      for (const p of parts) properties.add(p);
+      chains.push({to,parts,kind:"Цепочка свойств",source:source.name});
+    }
+    for (const [s,parts] of collections) chain(s,parts);
+    for (const [to,head] of lists) {
+      const seen = new Set(), parts = [];
+      let at = head;
+      while (first.has(at) && !seen.has(at)) {
+        seen.add(at); parts.push(first.get(at)); at = rest.get(at);
+      }
+      if (at === RDF+"nil") chain(to,parts);
+    }
+  }
+  return {properties,excluded,metaResources,labels,rules,chains};
+}
+
+function inferRelations(assertions, schema) {
+  const edges = new Map(), queue = [], outgoing = new Map(), incoming = new Map();
+  const indexedRules = new Map(), indexedChains = new Map();
+  const addIndex = (index,key,value) => {
+    if (!index.has(key)) index.set(key,[]);
+    index.get(key).push(value);
+  };
+  const keyOf = (s,p,o) => JSON.stringify([s,p,o]);
+  const pair = (p,id) => JSON.stringify([p,id]);
+  function insert(edge) {
+    const key = keyOf(edge.s,edge.p,edge.o), old = edges.get(key);
+    if (old) {
+      if (edge.sources) for (const name of edge.sources) old.sources.add(name);
+      return;
+    }
+    edge.key = key;
+    edges.set(key,edge);
+    if (edge.structural || edge.xmlOnly) return;
+    queue.push(edge);
+    addIndex(outgoing,pair(edge.p,edge.s),edge);
+    addIndex(incoming,pair(edge.p,edge.o),edge);
+  }
+  for (const edge of assertions) insert(edge);
+  const asserted = edges.size;
+  for (const rule of schema.rules) {
+    if (!schema.excluded.has(rule.from) && !schema.excluded.has(rule.to)) addIndex(indexedRules,rule.from,rule);
+  }
+  for (const rule of schema.chains) if (!schema.excluded.has(rule.to) && !rule.parts.some(p => schema.excluded.has(p))) {
+    rule.parts.forEach((p,i) => addIndex(indexedChains,p,{rule,i}));
+  }
+
+  // Bound work on dense closures. Keep every asserted edge and disclose partial inference in the UI.
+  const limit = 50000, budget = 1000000;
+  let work = 0, incomplete = false;
+  function derive(s,p,o,rule,premises) {
+    if (++work > budget || edges.size-asserted >= limit) { incomplete = true; return; }
+    insert({s,p,o,rule,premises});
+  }
+  for (let k=0; k<queue.length && !incomplete; k++) {
+    const e = queue[k];
+    for (const rule of indexedRules.get(e.p) || []) {
+      derive(rule.flip ? e.o : e.s,rule.to,rule.flip ? e.s : e.o,rule,[e]);
+      if (incomplete) break;
+    }
+    for (const {rule,i} of indexedChains.get(e.p) || []) {
+      if (incomplete) break;
+      // Anchor each join at the new fact. No enumeration of unrelated pairs.
+      const stack = [{s:e.s,o:e.o,l:i-1,r:i+1,path:[e]}];
+      while (stack.length && !incomplete) {
+        const m = stack.pop();
+        if (m.l < 0 && m.r === rule.parts.length) {
+          derive(m.s,rule.to,m.o,rule,m.path);
+          continue;
+        }
+        const left = m.l >= 0;
+        const adjacent = left ? incoming.get(pair(rule.parts[m.l],m.s)) : outgoing.get(pair(rule.parts[m.r],m.o));
+        for (const a of adjacent || []) {
+          if (++work > budget) { incomplete = true; break; }
+          stack.push(left ? {s:a.s,o:m.o,l:m.l-1,r:m.r,path:[a,...m.path]} :
+            {s:m.s,o:a.o,l:m.l,r:m.r+1,path:[...m.path,a]});
+        }
+      }
+    }
+  }
+  return {edges:[...edges.values()],incomplete};
+}
+
+function selectedNetwork() {
+  const indexes = [...$("objectFiles").querySelectorAll("input:checked")].map(el => Number(el.value));
+  const sources = indexes.map(i => stageFiles[i]).filter(s => s.facts);
+  const schema = collectPropertyRules([...new Set([...sources,...stageViews.relationSchemas])]);
+  const nodes = new Map(), assertions = [], xmlDocs = [];
+  const scoped = (id,i) => id.startsWith("_:") ? i+"/"+id : id;
+  function node(id,name) {
+    if (!nodes.has(id)) nodes.set(id,{id,name:name || ""});
+    else if (name && !nodes.get(id).name) nodes.get(id).name = name;
+  }
+  function explicit(s,p,o,source,extra) { assertions.push({s,p,o,sources:new Set([source]),...extra}); }
+  for (const i of indexes) {
+    const doc = stageViews.docs[i], file = stageFiles[i];
+    for (const r of doc.records) if (r.id || r.iri) node(r.id || r.iri,r.name);
+    if (file.exchange) xmlDocs.push(doc);
+  }
+  for (const i of indexes) {
+    const file = stageFiles[i];
+    if (!file.facts) continue;
+    for (const [s,p,o] of file.facts.links) {
+      const identityLink = p === OWL+"sameAs" || p === OWL+"differentFrom";
+      if ((!identityLink && [RDF,RDFS,OWL,"http://www.w3.org/2003/11/swrl#"].some(ns => p.startsWith(ns))) || schema.excluded.has(p)) continue;
+      const a = scoped(s,i), b = scoped(o,i);
+      if (!schema.properties.has(p) && !(identityLink && (nodes.has(a) || nodes.has(b))) && !(nodes.has(a) && nodes.has(b))) continue;
+      if ((schema.metaResources.has(s) && !nodes.has(a)) || (schema.metaResources.has(o) && !nodes.has(b))) continue;
+      node(a,file.labels.get(s)?.text); node(b,file.labels.get(o)?.text);
+      explicit(a,p,b,stageAnalysis.models[i].name);
+    }
+  }
+  const propertyIndex = classIndex([...schema.properties].filter(p => !schema.excluded.has(p)));
+  for (const doc of xmlDocs) {
+    const localIds = new Map();
+    for (const r of doc.records) if (r.iri) for (const value of Object.values(r.xmlIds)) {
+      if (!localIds.has(value)) localIds.set(value,r.iri);
+      else if (localIds.get(value) !== r.iri) localIds.set(value,null);
+    }
+    for (const r of doc.records) {
+      if (!r.iri) continue;
+      if (r.parent?.iri) explicit(r.parent.iri,XML_CHILD,r.iri,doc.name,{structural:true});
+      for (const attr of r.refs) {
+        const matches = matching(propertyIndex,attr), property = matches.length === 1 ? matches[0] : "";
+        if (!property && !/(?:iri|ref|refs|href)$/i.test(attr.localName)) continue;
+        const values = /refs$/i.test(attr.localName) ? attr.value.split(/\s+/) : [attr.value];
+        const key = property || "urn:dashboard:xml:attribute:"+encodeURIComponent((attr.namespaceURI || "")+"|"+attr.localName);
+        if (!property) schema.labels.set(key,"XML · "+attr.localName);
+        for (const value of values) {
+          const target = nodes.has(value) ? value : localIds.get(value.replace(/^#/,""));
+          if (target) explicit(r.iri,key,target,doc.name,{xmlOnly:!property});
+        }
+      }
+    }
+  }
+  schema.labels.set(XML_CHILD,"Дочерний элемент XML");
+  return {nodes,labels:schema.labels,hasXml:xmlDocs.length>0,...inferRelations(assertions,schema)};
+}
+
+"use strict";
+
+// Coordinates in the SVG stay fixed. Navigation changes only the viewBox.
+function createGraphViewport(svg) {
+  let bounds = null, cx = 0, cy = 0, scale = 1, fitScale = 1, atFit = true;
+  const pointers = new Map();
+  let dragged = false;
+
+  function redraw() {
+    if (!bounds || !svg.clientWidth || !svg.clientHeight) return;
+    fitScale = Math.min(svg.clientWidth / bounds.width, svg.clientHeight / bounds.height);
+    if (atFit) {
+      scale = fitScale;
+      cx = bounds.x + bounds.width/2;
+      cy = bounds.y + bounds.height/2;
+    }
+    scale = Math.max(fitScale, Math.min(Math.max(4, fitScale*12), scale));
+    const w = svg.clientWidth/scale, h = svg.clientHeight/scale;
+    // Keep at least part of the drawing reachable when dragging past its edges.
+    cx = Math.max(bounds.x, Math.min(bounds.x+bounds.width, cx));
+    cy = Math.max(bounds.y, Math.min(bounds.y+bounds.height, cy));
+    svg.setAttribute("viewBox", [cx-w/2, cy-h/2, w, h].join(" "));
+    // Retain visible nodes and lines even when hundreds of individuals fit on screen.
+    svg.style.setProperty("--net-line",Math.max(2,.8/scale)+"px");
+    svg.style.setProperty("--net-ring",Math.max(2.5,.9/scale)+"px");
+    svg.style.setProperty("--net-radius",Math.max(11,1.8/scale)+"px");
+    svg.style.setProperty("--net-selected",Math.max(5,2/scale)+"px");
+    svg.style.setProperty("--net-dash",Math.max(7,3/scale)+" "+Math.max(4,2/scale));
+    $("netZoom").textContent = Math.round(100*scale/fitScale)+"%";
+    $("netZoomOut").disabled = scale <= fitScale*1.001;
+    $("netZoomIn").disabled = scale >= Math.max(4, fitScale*12)*.999;
+  }
+  function fit() { atFit = true; redraw(); }
+  function navigate(factor, fromX=0, fromY=0, toX=fromX, toY=fromY) {
+    if (!bounds) return;
+    const next = Math.max(fitScale, Math.min(Math.max(4, fitScale*12), scale*factor));
+    cx += fromX/scale-toX/next;
+    cy += fromY/scale-toY/next;
+    scale = next;
+    atFit = false;
+    redraw();
+  }
+  function localPoint(e) {
+    const rect = svg.getBoundingClientRect();
+    return {x:e.clientX-rect.left-rect.width/2, y:e.clientY-rect.top-rect.height/2};
+  }
+  function frame(box) {
+    if (!bounds) return;
+    cx = box.x+box.width/2;
+    cy = box.y+box.height/2;
+    scale = Math.min(svg.clientWidth/Math.max(240,box.width+120), svg.clientHeight/Math.max(130,box.height+90));
+    atFit = false;
+    redraw();
+  }
+  $("netZoomIn").onclick = () => navigate(1.35);
+  $("netZoomOut").onclick = () => navigate(1/1.35);
+  svg.addEventListener("wheel", e => {
+    if (!bounds) return;
+    e.preventDefault();
+    const p = localPoint(e);
+    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? svg.clientHeight : 1);
+    navigate(Math.exp(-Math.max(-200,Math.min(200,delta))*.003),p.x,p.y);
+  }, {passive:false});
+
+  function gesture() {
+    const [a,b] = pointers.values();
+    return b ? {x:(a.x+b.x)/2, y:(a.y+b.y)/2, distance:Math.hypot(a.x-b.x,a.y-b.y)} :
+      {x:a.x,y:a.y,distance:0};
+  }
+  svg.addEventListener("pointerdown", e => {
+    if (!bounds || e.button !== 0 || pointers.size >= 2) return;
+    const p = localPoint(e);
+    if (!pointers.size) dragged = false;
+    else dragged = true;
+    pointers.set(e.pointerId, {...p,start:p});
+    e.target.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener("pointermove", e => {
+    const current = pointers.get(e.pointerId);
+    if (!current) return;
+    const p = localPoint(e);
+    if (!dragged && Math.hypot(p.x-current.start.x,p.y-current.start.y) < 4) return;
+    const before = gesture();
+    dragged = true;
+    svg.classList.add("net-dragging");
+    Object.assign(current,p);
+    const after = gesture();
+    const factor = before.distance > 0 && after.distance > 0 ? after.distance/before.distance : 1;
+    navigate(factor,before.x,before.y,after.x,after.y);
+  });
+  function release(e) {
+    pointers.delete(e.pointerId);
+    if (!pointers.size) svg.classList.remove("net-dragging");
+  }
+  for (const event of ["pointerup","pointercancel","lostpointercapture"]) svg.addEventListener(event,release);
+  svg.addEventListener("click", e => {
+    if (dragged && e.detail) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  svg.addEventListener("keydown", e => {
+    if (!bounds || e.ctrlKey || e.metaKey || e.altKey) return;
+    const step = 65;
+    switch (e.key) {
+      case "+": case "=": navigate(1.35); break;
+      case "-": navigate(1/1.35); break;
+      case "Home": $("netFit").click(); break;
+      case "ArrowLeft": navigate(1,-step,0,0,0); break;
+      case "ArrowRight": navigate(1,step,0,0,0); break;
+      case "ArrowUp": navigate(1,0,-step,0,0); break;
+      case "ArrowDown": navigate(1,0,step,0,0); break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+  new ResizeObserver(redraw).observe(svg);
+  return {fit,frame,setBounds(box,reset) {
+    bounds = box && {x:box.x-22,y:box.y-22,width:box.width+44,height:box.height+44};
+    if (reset) atFit = true;
+    redraw();
+  }};
+}
+
+"use strict";
+
+const networkColors = {asserted:"#1b52a7", inferred:"#bd283e"};
+const camera = createGraphViewport($("netSvg"));
+let network = null, networkFocus = "", networkSelection = null;
+
+function resetNetworkFilters() {
+  networkFocus = "";
+  $("netFind").value = $("netProperty").value = "";
+  $("netKind").value = "all";
+  $("netStructural").checked = false;
+}
+
+function markNetworkDirty() {
+  network = null;
+  networkSelection = null;
+  if (!$("networkPage").hidden) openNetwork();
+}
+
+function networkName(id) {
+  return network.nodes.get(id)?.name || localName(id) || id;
+}
+function propertyName(iri) { return network.labels.get(iri) || localName(iri) || iri; }
+function factName(e) { return networkName(e.s)+" → "+propertyName(e.p)+" → "+networkName(e.o); }
+
+function showNetworkDetails(nodeId, edge) {
+  const panel = $("netEvidence");
+  panel.replaceChildren();
+  $("netInspectNode").hidden = !nodeId || nodeId === networkFocus;
+  if (!nodeId && !edge) {
+    panel.append(element("p","Нажмите на узел или стрелку, чтобы увидеть IRI."));
+    return;
+  }
+  const fields = element("dl");
+  function addIRI(label, iri) {
+    const value = /^\d+\/_:/.test(iri) ? "Анонимный узел без IRI · "+iri : iri;
+    fields.append(element("dt",label),element("dd",value));
+  }
+  if (nodeId) {
+    panel.append(element("h3",networkName(nodeId)),fields);
+    addIRI("IRI узла",nodeId);
+    return;
+  }
+  panel.append(element("h3",factName(edge)),fields);
+  addIRI("IRI исходного узла",edge.s);
+  addIRI(edge.xmlOnly || edge.structural ? "Служебный IRI связи в XML-графе" : "IRI связи",edge.p);
+  addIRI("IRI конечного узла",edge.o);
+  if (!edge.rule) {
+    panel.append(element("p",(edge.structural ? "Прямая вложенность XML" : edge.xmlOnly ? "Явная ссылка XML" : "Явная связь")+
+      " · "+[...edge.sources].join(", ")));
+    return;
+  }
+  panel.append(element("p",edge.rule.kind+" · "+edge.rule.source));
+  const list = element("ul");
+  for (const premise of edge.premises) list.append(element("li",factName(premise)+" · "+
+    (premise.rule ? "вывод: "+premise.rule.kind : [...premise.sources].join(", "))));
+  panel.append(element("span","Основание вывода"),list);
+}
+
+function openNetwork() {
+  if (!network) {
+    network = selectedNetwork();
+    $("netStructuralFilter").hidden = !network.hasXml;
+    if (!network.hasXml) $("netStructural").checked = false;
+    const available = [...new Set(network.edges.filter(e => !e.structural).map(e => e.p))];
+    const current = $("netProperty").value;
+    $("netProperty").replaceChildren(new Option("Все связи",""),...available.sort((a,b) => compare(propertyName(a),propertyName(b)))
+      .map(p => new Option(propertyName(p),p)));
+    if (available.includes(current)) $("netProperty").value = current;
+    network.positions = placeNetwork([...network.nodes.keys()],network.edges);
+    updateNodeOptions();
+    renderNetwork(true);
+  }
+}
+
+function updateNodeOptions() {
+  const selector = $("netFocus"), q = $("netFind").value.trim().toLocaleLowerCase("ru");
+  const matches = [...network.nodes.keys()].filter(id => (networkName(id)+" "+id).toLocaleLowerCase("ru").includes(q))
+    .sort((a,b) => compare(networkName(a),networkName(b)) || compare(a,b));
+  const options = document.createDocumentFragment();
+  options.append(new Option(q ? (matches.length ? "Выберите индивида" : "Совпадений нет") : "Все индивиды",""));
+  for (const id of matches) options.append(new Option(networkName(id)+" · "+id,id));
+  selector.replaceChildren(options);
+  selector.value = q ? (matches[0] || "") : (matches.includes(networkFocus) ? networkFocus : "");
+}
+
+// Pack connected components on shelves. Each component has space proportional to its actual size.
+function placeNetwork(ids, edges) {
+  const adjacent = new Map(ids.map(id => [id, new Set()]));
+  for (const e of edges) if (e.s !== e.o) {
+    adjacent.get(e.s).add(e.o);
+    adjacent.get(e.o).add(e.s);
+  }
+  ids.sort((a,b) => adjacent.get(b).size-adjacent.get(a).size || compare(networkName(a),networkName(b)) || compare(a,b));
+  const groups = [], seen = new Set(), positions = new Map();
+  let area = 0, widest = 0;
+  for (const id of ids) {
+    if (seen.has(id)) continue;
+    const nodes = [id];
+    seen.add(id);
+    const children = new Map(), depth = new Map([[id,0]]);
+    let maxDepth = 0;
+    for (const node of nodes) {
+      const branch = [];
+      children.set(node,branch);
+      for (const other of adjacent.get(node)) if (!seen.has(other)) {
+        seen.add(other); nodes.push(other); branch.push(other);
+        const level = depth.get(node)+1;
+        depth.set(other,level);
+        maxDepth = Math.max(maxDepth,level);
+      }
+    }
+    const coords = new Map();
+    if (nodes.length <= 3) {
+      const points = nodes.length===3 ? [[100,0],[-100,-64],[-100,64]] : [[0,0],[172,0]];
+      nodes.forEach((node,i) => coords.set(node,{x:points[i][0],y:points[i][1]}));
+    } else if (maxDepth > 3*Math.sqrt(nodes.length)) {
+      // Fold long, narrow paths in adjacent rows.
+      const cols = Math.ceil(Math.sqrt(nodes.length));
+      nodes.forEach((node,i) => {
+        const row = Math.floor(i/cols), col = row%2 ? cols-1-(i%cols) : i%cols;
+        coords.set(node,{x:col*172,y:row*92});
+      });
+    } else {
+      // Arrange branches in contiguous sectors. Cross-links are drawn as supplied.
+      const leaves = new Map(), start = new Map([[id,0]]);
+      for (let i=nodes.length-1;i>=0;i--) {
+        const node = nodes[i];
+        leaves.set(node,children.get(node).reduce((sum,c) => sum+leaves.get(c),0) || 1);
+      }
+      const radians = 2*Math.PI/leaves.get(id);
+      const rings = Array.from({length:maxDepth+1},() => []);
+      for (const node of nodes) {
+        let offset = start.get(node);
+        rings[depth.get(node)].push({node,angle:(offset+leaves.get(node)/2)*radians});
+        for (const child of children.get(node)) {
+          start.set(child,offset);
+          offset+=leaves.get(child);
+        }
+      }
+      coords.set(id,{x:0,y:0});
+      let radius = 0;
+      for (const ring of rings.slice(1)) {
+        radius+=145;
+        if (ring.length>1) {
+          const angles = ring.map(p => p.angle).sort((a,b) => a-b);
+          let gap = angles[0]+2*Math.PI-angles[angles.length-1];
+          for (let i=1;i<angles.length;i++) gap=Math.min(gap,angles[i]-angles[i-1]);
+          radius=Math.max(radius,100/(2*Math.sin(gap/2)));
+        }
+        for (const {node,angle} of ring) coords.set(node,{x:radius*Math.cos(angle),y:radius*Math.sin(angle)});
+      }
+    }
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    for (const point of coords.values()) {
+      left=Math.min(left,point.x); top=Math.min(top,point.y);
+      right=Math.max(right,point.x); bottom=Math.max(bottom,point.y);
+    }
+    const width=right-left+160, height=bottom-top+86;
+    groups.push({coords,left,top,width,height});
+    area += width*height;
+    widest = Math.max(widest,width);
+  }
+  groups.sort((a,b) => b.height-a.height || b.width-a.width);
+  const target = Math.max(widest,Math.sqrt(area*1.6));
+  let x=0, y=0, rowHeight=0;
+  for (const {coords,left,top,width,height} of groups) {
+    if (x && x+width > target) { y+=rowHeight+24; x=0; rowHeight=0; }
+    for (const [node,point] of coords) positions.set(node,{x:x+point.x-left+80,y:y+point.y-top+43});
+    rowHeight=Math.max(rowHeight,height); x+=width+24;
+  }
+  return positions;
+}
+
+function renderNetwork(resetView = false) {
+  const svg = $("netSvg"), kind = $("netKind").value, property = $("netProperty").value;
+  const usable = network.edges.filter(e => !e.structural || $("netStructural").checked);
+  const asserted = usable.filter(e => !e.rule).length;
+  $("netCounts").textContent = "Индивиды: "+number(network.nodes.size)+" · Явные связи: "+number(asserted)+
+    " · Выведенные: "+number(usable.length-asserted);
+  $("netLimit").hidden = !network.incomplete;
+  const edges = usable.filter(e => (!property || e.p === property) && (kind === "all" || (kind === "inferred") === Boolean(e.rule)));
+  const positions = network.positions;
+  const ids = [...positions.keys()];
+  const note = $("netScope");
+  function describeView() {
+    let text = "";
+    if (!ids.length) text = "В выбранных моделях нет индивидов.";
+    else if ($("netFind").value.trim() && !$("netFocus").value) text = "По вашему запросу индивиды не найдены.";
+    else if (networkFocus && positions.has(networkFocus)) {
+      const neighbors = new Set();
+      for (const e of edges) {
+        if (e.s === networkFocus) neighbors.add(e.o);
+        if (e.o === networkFocus) neighbors.add(e.s);
+      }
+      neighbors.delete(networkFocus);
+      text = "Связи индивида «"+networkName(networkFocus)+"». Других узлов, соединённых с ним одной стрелкой: "+neighbors.size+".";
+    } else if (!edges.length) text = "Для этой выборки связей не найдено.";
+    if (!edges.length && !$("netStructural").checked && network.edges.some(e => e.structural))
+      text += " Можно отдельно показать вложенность элементов XML.";
+    note.textContent=text.trim();
+    note.hidden=!note.textContent;
+  }
+  describeView();
+  svg.replaceChildren();
+  svg.toggleAttribute("hidden",!ids.length);
+  $("netToolbar").hidden = !ids.length;
+  const select = $("netEdge"), options = document.createDocumentFragment();
+  options.append(new Option("Выберите стрелку",""));
+  for (const e of edges) options.append(new Option(factName(e),e.key));
+  select.replaceChildren(options);
+  $("netInspection").hidden = !ids.length;
+  $("netEdgePicker").hidden = !edges.length;
+  const nodeElements = new Map(), edgeElements = new Map(), edgesByKey = new Map(edges.map(e => [e.key,e]));
+  let pressed = null;
+  function selectItem(kind, key) {
+    const nodeId = kind === "node" && positions.has(key) ? key : "";
+    const edge = kind === "edge" ? edgesByKey.get(key) : null;
+    networkSelection = nodeId || edge ? {kind,key} : null;
+    if (pressed) pressed.setAttribute("aria-pressed","false");
+    pressed = nodeId ? nodeElements.get(nodeId) : edgeElements.get(edge?.key);
+    if (pressed) pressed.setAttribute("aria-pressed","true");
+    select.value = edge?.key || "";
+    showNetworkDetails(nodeId,edge);
+  }
+  select.onchange = () => {
+    selectItem("edge",select.value);
+    if (pressed) camera.frame(pressed.getBBox());
+  };
+  function jumpToNode() {
+    networkFocus=$("netFocus").value;
+    selectItem("node",networkFocus);
+    const pos = positions.get(networkFocus);
+    if (pos) camera.frame({...pos,width:0,height:0});
+    else if (!$("netFind").value.trim()) camera.fit();
+    describeView();
+  }
+  $("netFind").oninput = () => { networkFocus=""; updateNodeOptions(); jumpToNode(); };
+  $("netFocus").onchange = jumpToNode;
+  $("netFit").onclick = () => {
+    networkFocus="";
+    $("netFind").value="";
+    updateNodeOptions();
+    describeView();
+    showNetworkDetails(networkSelection?.kind==="node" ? networkSelection.key : "",edgesByKey.get(select.value));
+    camera.fit();
+  };
+  $("netInspectNode").onclick = () => {
+    if (networkSelection?.kind !== "node") return;
+    networkFocus=networkSelection.key;
+    $("netFind").value="";
+    updateNodeOptions();
+    const pos = positions.get(networkFocus);
+    let left=pos.x, right=pos.x, top=pos.y, bottom=pos.y;
+    for (const e of edges) if (e.s===networkFocus || e.o===networkFocus) {
+      const box = edgeElements.get(e.key).getBBox();
+      left=Math.min(left,box.x); right=Math.max(right,box.x+box.width);
+      top=Math.min(top,box.y); bottom=Math.max(bottom,box.y+box.height);
+    }
+    camera.frame({x:left,y:top,width:right-left,height:bottom-top});
+    describeView();
+    showNetworkDetails(networkFocus,null);
+    $("netFocus").focus();
+  };
+  if (!ids.length) { camera.setBounds(null,true); selectItem(null,null); return; }
+  svg.classList.toggle("net-compact",edges.length>9);
+  svg.classList.toggle("net-medium",edges.length>4);
+  const ns = svg.namespaceURI;
+  function draw(parent,tag,attrs,text) {
+    const el = document.createElementNS(ns,tag);
+    for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+    if (text !== undefined) el.textContent = text;
+    parent.append(el);
+    return el;
+  }
+  const defs = draw(svg,"defs",{});
+  for (const [type,color] of Object.entries(networkColors)) {
+    const marker = draw(defs,"marker",{id:"edge-"+type,viewBox:"0 0 10 10",refX:9,refY:5,markerUnits:"userSpaceOnUse",markerWidth:12,markerHeight:12,orient:"auto"});
+    draw(marker,"path",{d:"M0 0 L10 5 L0 10 z",fill:color});
+  }
+  const groups = new Map();
+  for (const e of edges) {
+    const key = JSON.stringify([e.s,e.o].sort());
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(e);
+  }
+  for (const group of groups.values()) group.forEach((e,i) => {
+    const a=positions.get(e.s), b=positions.get(e.o), type=e.rule?"inferred":"asserted";
+    let path, tx, ty;
+    if (e.s === e.o) {
+      const r=28+10*i;
+      path="M "+(a.x-8)+" "+(a.y-8)+" C "+(a.x-r*2)+" "+(a.y-r*2)+" "+(a.x+r*2)+" "+(a.y-r*2)+" "+(a.x+8)+" "+(a.y-8);
+      tx=a.x; ty=a.y-r*1.6;
+    } else {
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+      const offset=(i-(group.length-1)/2)*44*(e.s<e.o ? 1 : -1);
+      const cx=(a.x+b.x)/2-offset*dy/d,cy=(a.y+b.y)/2+offset*dx/d;
+      const da=Math.hypot(cx-a.x,cy-a.y)||1,db=Math.hypot(cx-b.x,cy-b.y)||1;
+      path="M "+(a.x+13*(cx-a.x)/da)+" "+(a.y+13*(cy-a.y)/da)+" Q "+cx+" "+cy+" "+(b.x+15*(cx-b.x)/db)+" "+(b.y+15*(cy-b.y)/db);
+      tx=(a.x+2*cx+b.x)/4; ty=(a.y+2*cy+b.y)/4-4;
+    }
+    const groupEl=draw(svg,"g",{"data-edge":type,"data-edge-key":e.key,"aria-pressed":"false",class:"net-arc",role:"button",tabindex:0,"aria-label":factName(e)});
+    edgeElements.set(e.key,groupEl);
+    draw(groupEl,"title",{},factName(e)+(e.rule?" · Выведенная":" · Явная"));
+    draw(groupEl,"path",{d:path,fill:"none",stroke:"transparent","stroke-width":13});
+    draw(groupEl,"path",{d:path,class:"net-stroke",fill:"none",stroke:networkColors[type],"stroke-width":2,"stroke-dasharray":e.rule?"7 4":"none","marker-end":"url(#edge-"+type+")"});
+    const label=propertyName(e.p);
+    draw(groupEl,"text",{x:tx,y:ty,"text-anchor":"middle",class:"net-predicate"},label.length>24?label.slice(0,22)+"…":label);
+    groupEl.onclick=() => selectItem("edge",e.key);
+    groupEl.onkeydown=ev => { if (ev.key==="Enter" || ev.key===" ") { ev.preventDefault(); groupEl.onclick(); } };
+  });
+  for (const id of ids) {
+    const {x,y}=positions.get(id), name=networkName(id);
+    const g=draw(svg,"g",{class:"net-node",transform:"translate("+x+" "+y+")","data-individual":id,"aria-pressed":"false",role:"button",tabindex:0,"aria-label":name});
+    nodeElements.set(id,g);
+    draw(g,"title",{},name+" · "+id);
+    draw(g,"circle",{r:11,fill:"white",stroke:"#194b9c","stroke-width":2.5});
+    const limit=23;
+    draw(g,"text",{y:27,"text-anchor":"middle",class:"net-name"},name.length>limit?name.slice(0,limit-1)+"…":name);
+    g.onclick=() => selectItem("node",id);
+    g.onkeydown=ev => { if (ev.key==="Enter" || ev.key===" ") { ev.preventDefault(); g.onclick(); } };
+  }
+  selectItem(networkSelection?.kind,networkSelection?.key);
+  camera.setBounds(svg.getBBox(),resetView);
+}
+for (const id of ["netKind","netProperty","netStructural"]) $(id).onchange=() => renderNetwork();
+
+"use strict";
+
+// Read asserted memberships of RDF resources. Blank nodes are local to one document.
+function readObjectModel(file) {
+  const root = parseXML(file);
+  if (root.namespaceURI !== RDF || root.localName !== "RDF") {
+    if (!knownStages.has(root.localName) && !root.hasAttribute("iri") && !root.querySelector("[iri]")) {
+      throw Error(file.name + " — ожидается RDF/XML или XML обмена с атрибутом iri у объектов.");
+    }
+    return {name:file.name, xml:file.xml, classes:new Map(), types:new Map(), exchange:{root:root.localName}};
+  }
+  const facts = readResourceFacts(file,root);
+  const {types,labels} = facts;
+  const classes = new Map();
+  for (const [id, values] of types) {
+    if (!id.startsWith("_:") && (values.has(OWL + "Class") || values.has(RDFS + "Class"))) {
+      classes.set(id, labels.get(id)?.text || "");
+    }
+  }
+  return {name:file.name, classes, types, labels, facts, graph:readOntology(file,root)};
+}
+
+function readResourceFacts(file,root = parseXML(file)) {
+  const {subject, resolve, baseOf} = rdfIdentifiers(root, file);
+  const types = new Map(), labels = new Map(), links = [], chains = [];
+  let anonymous = 0;
+  const blank = () => "_:generated/" + (++anonymous);
+  const localBlank = id => "_:node/" + id;
+  function addType(id, type) {
+    if (!types.has(id)) types.set(id, new Set());
+    types.get(id).add(type);
+  }
+  function visitNode(node) {
+    const nodeId = node.getAttributeNS(RDF, "nodeID");
+    const id = subject(node) || (nodeId ? localBlank(nodeId) : blank());
+    const tag = node.namespaceURI + node.localName;
+    if (tag !== RDF + "Description") addType(id, tag);
+    const attrType = node.getAttributeNS(RDF, "type");
+    if (attrType) addType(id, resolve(attrType, baseOf(node)));
+    visitProperties(node, id);
+    return id;
+  }
+  function visitProperties(node, owner) {
+    for (const p of node.children) {
+      const predicate = p.namespaceURI + p.localName;
+      const parseType = p.getAttributeNS(RDF, "parseType");
+      const resource = p.getAttributeNS(RDF, "resource");
+      const nodeId = p.getAttributeNS(RDF, "nodeID");
+      let target;
+      if (parseType === "Resource") {
+        target = blank();
+        visitProperties(p, target);
+      } else if (parseType === "Collection") {
+        const items = Array.from(p.children,visitNode);
+        if (predicate === OWL+"propertyChainAxiom") chains.push([owner,items]);
+      } else if (parseType !== null) {
+        continue; // An XML literal does not declare RDF subjects.
+      } else if (resource !== null) {
+        target = resolve(resource, baseOf(p));
+      } else if (nodeId) {
+        target = localBlank(nodeId);
+      } else if (p.firstElementChild) {
+        target = visitNode(p.firstElementChild);
+      } else if (predicate === RDFS + "label") {
+        const lang = p.closest('[xml\\:lang]')?.getAttributeNS(XML_NS, "lang") || "";
+        const priority = /^ru(?:-|$)/i.test(lang) ? 0 : lang ? 2 : 1;
+        const text = p.textContent.trim();
+        if (text && (!labels.has(owner) || labels.get(owner).priority > priority)) labels.set(owner, {text, priority});
+      }
+      if (target) links.push([owner,predicate,target]);
+      const attrType = p.getAttributeNS(RDF, "type");
+      if (attrType) addType(target || blank(), resolve(attrType, baseOf(p)));
+      if (predicate === RDF + "type" && target && !target.startsWith("_:")) addType(owner, target);
+    }
+  }
+  for (const node of root.children) visitNode(node);
+  return {types,labels,links,chains};
+}
+
+function assembleStage(models) {
+  if (!models.length) throw Error("Выберите хотя бы одну объектную модель.");
+  const stages = new Set();
+  for (const model of models) {
+    if (!model.exchange) continue;
+    const slot = knownStages.get(model.exchange.root);
+    if (slot) stages.add(slot);
+  }
+  if (stages.size > 1) throw Error("XML относятся к разным стадиям: " + [...stages].map(s => s.title).join(", ") + ". Выберите одну стадию.");
+  const knownStage = [...stages][0];
+  const stageOntology = knownStage ? readOntology(knownStage.stage) : null;
+  const classes = new Map(Object.entries(stageOntology?.classes || {}));
+  const hasDeclarations = Boolean(stageOntology) || models.some(model => model.classes.size);
+  const meta = [RDF, RDFS, OWL, "http://www.w3.org/2001/XMLSchema#", "http://www.w3.org/2003/11/swrl#"];
+  for (const model of models) {
+    for (const [iri,label] of model.classes) {
+      if (!classes.get(iri)) classes.set(iri,label);
+    }
+    function includeClass(iri) {
+      if (!classes.get(iri) && !meta.some(ns => iri.startsWith(ns))) {
+        classes.set(iri,model.labels.get(iri)?.text || "");
+      }
+    }
+    for (const types of model.types.values()) for (const type of types) includeClass(type);
+    if (model.graph) for (const [child,parents] of model.graph.edges) {
+      includeClass(child);
+      for (const parent of parents) includeClass(parent);
+    }
+  }
+  const names = new Map();
+  const indexed = models.map(model => {
+    const ordinal = (names.get(model.name) || 0) + 1;
+    names.set(model.name, ordinal);
+    const name = ordinal === 1 ? model.name : model.name + " (" + ordinal + ")";
+    return {name};
+  });
+  return {models:indexed, classes, knownStage, stageOntology, inferredVocabulary:!hasDeclarations, hasExchange:models.some(m => m.exchange)};
+}
+
+let stageFiles = [], stageAnalysis, stageViews, stageReferences = {};
+let stageDraft = null, stageRows = [], stageTotals = [];
+const stageName = row => row.label || row.title || row.key;
+
+function stageReport() {
+  const checked = [...$("objectFiles").querySelectorAll("input:checked")];
+  const count = checked.length, total = stageAnalysis.models.length;
+  documents = checked.map(input => stageViews.docs[Number(input.value)]);
+  $("objectFileCount").textContent = "Модели в расчёте · " + count + " из " + total;
+  $("objectAll").checked = count === total;
+  $("objectAll").indeterminate = count > 0 && count < total;
+  $("setSummary").textContent = stageViews.centralName + " · Моделей в расчёте: "+count;
+  refreshReport();
+  if (!$("treePage").hidden) refreshTree();
+  markNetworkDirty();
+}
+
+function rowsFor(mode) {
+  return state.mode === mode ? state.rows : aggregate(mode).rows;
+}
+
+function refreshReport() {
+  state = aggregate($("mode").value);
+  const mapped = state.central && stageAnalysis.knownStage;
+  chartHierarchy = mapped ? stageViews.centralHierarchy : stageViews.hierarchy;
+  const branchRows = state.central ? rowsFor("central") : null;
+  const directRows = rowsFor(mapped ? "direct" : "stage");
+  stageTotals = [...state.rows.values()];
+  for (const row of stageTotals) {
+    row.branchSum = branchRows ? branchRows.get(row.key).sum :
+      documents.reduce((sum,doc) => sum + (doc.branchCounts.get(row.key) || 0),0);
+    row.directSum = directRows.get(row.key).sum;
+  }
+  $("objectUsed").textContent = number(stageTotals.filter(row => row.sum > 0).length);
+  $("objectTotal").textContent = number(stageTotals.length);
+  $("objectSum").textContent = number(state.sum);
+  $("objectUnique").textContent = number(state.assigned.size);
+  const issues = [...state.issues.values()].reduce((sum,row) => sum + row.hits.length,0);
+  $("issues").textContent = "Без соответствия · " + number(issues);
+  $("issues").disabled = !issues;
+  if (!issues) issueTab = false;
+  const notes = [];
+  if (stageAnalysis.inferredVocabulary) notes.push(stageAnalysis.hasExchange
+    ? "Для этой стадии нет встроенного словаря. Добавьте модель OWL с объявлениями классов."
+    : "Классы определены по типам индивидов. Классы без индивидов учитываются при наличии объявлений в загруженных OWL.");
+  if (state.local) notes.push("Записей без надёжного IRI: " + number(state.local) + ".");
+  if (issues && !stageAnalysis.hasExchange) notes.push("Записей без соответствия: " + number(issues) + ". Откройте их в таблице для проверки.");
+  $("objectNotes").textContent = documents.length ? notes.join(" ") : "Выберите хотя бы одну модель для расчёта.";
+  filterStageRows();
+}
+
+function matchesClass(row, query) {
+  return [row.title,row.label,row.key].some(value => value?.toLocaleLowerCase("ru").includes(query));
+}
+
+function filterStageRows() {
+  const query = $("objectSearch").value.trim().toLocaleLowerCase("ru");
+  const presence = $("objectPresence").value;
+  const minimum = $("objectMin").valueAsNumber, maximum = $("objectMax").valueAsNumber;
+  function matchesSearch(row) {
+    if (!query) return true;
+    return matchesClass(row,query)
+      || row.hits.some(r => [r.name,r.iri,r.id].some(value => value?.toLocaleLowerCase("ru").includes(query)));
+  }
+  function matches(row, n) {
+    if (n < minimum || n > maximum) return false;
+    switch (presence) {
+      case "used": return n > 0;
+      case "unused": return n === 0;
+      case "observed": return row.hits.length > 0;
+      case "local": return row.local > 0 && !row.ids.size;
+      case "zero": return !row.hits.length;
+      default: return true;
+    }
+  }
+  const pool = documents.length ? stageTotals.filter(matchesSearch) : [];
+  stageRows = issueTab ? [...state.issues.values()].filter(matchesSearch) : pool.filter(row => matches(row,row.sum));
+  chartMatches = new Set(pool.filter(row => matches(row,row.branchSum)).map(row => row.key));
+  chartVisible = ancestorsOf(chartMatches,chartHierarchy.parents);
+  while (chartPath.length && !chartVisible.has(chartPath.at(-1))) chartPath.pop();
+  const sort = $("objectSort").value;
+  const direction = sort === "asc" ? 1 : sort === "sum" ? -1 : 0;
+  stageRows.sort((a,b) => direction * (a.sum-b.sum) || compare(stageName(a),stageName(b)) || compare(a.key,b.key));
+  renderStageTable();
+  chartPage = 0;
+  renderStageChart();
+}
+
+function renderStageTable() {
+  const body = document.createDocumentFragment();
+  const maximum = stageRows.reduce((n,row) => Math.max(n,row.sum),1);
+  for (const row of stageRows) {
+    const tr = element("tr"), name = element("th");
+    tr.dataset.key = row.key;
+    name.scope = "row";
+    const button = element("button",issueTab ? row.title : stageName(row),"classname");
+    button.type = "button";
+    button.setAttribute("aria-controls","detail");
+    tr.onclick = () => selectRow(row,true);
+    name.append(button,element("small",issueTab ? row.label : row.key));
+    const total = element("td",number(issueTab ? row.hits.length : row.sum));
+    if (row.sum && !issueTab) {
+      const bar = element("span","","bar");
+      bar.style.width = (100*row.sum/maximum)+"%";
+      total.append(bar);
+    }
+    tr.append(name,total,element("td",number(row.ids.size)));
+    body.append(tr);
+  }
+  $("objectRows").replaceChildren(body);
+  $("classes").setAttribute("aria-pressed",String(!issueTab));
+  $("issues").setAttribute("aria-pressed",String(issueTab));
+  $("kind").textContent = issueTab ? "Исходный тип" : "Класс";
+  $("quantity").textContent = issueTab ? "Записей" : "Количество индивидов";
+  const size = issueTab ? state.issues.size : state.rows.size;
+  const invalidRange = $("objectMin").valueAsNumber > $("objectMax").valueAsNumber;
+  $("objectCount").textContent = issueTab ? "Групп без соответствия: "+number(stageRows.length)+" из "+number(size)
+    : invalidRange ? "Нижняя граница больше верхней. Проверьте диапазон в фильтрах."
+    : stageRows.length ? "Показано классов: " + number(stageRows.length) + " из " + number(size) + " · " + $("mode").selectedOptions[0].textContent
+    : "По выбранным фильтрам классов нет.";
+  for (const id of ["objectXlsx","csv","recordsCsv"]) $(id).disabled = !stageRows.length;
+  selectRow(stageRows.find(row => row.key === selected) || stageRows[0]);
+}
+
+// Integer axes include zero and put ticks at multiples of 1, 2 or 5 times a power of ten.
+function countAxis(maximum, divisions) {
+  const ideal = Math.max(1, maximum / divisions);
+  const power = 10 ** Math.floor(Math.log10(ideal));
+  const step = [1,2,5,10].find(factor => factor * power >= ideal) * power;
+  const end = Math.max(step, Math.ceil(maximum / step) * step);
+  return {end, ticks:Array.from({length:1 + end / step}, (_,i) => i * step)};
+}
+
+const chartPageSize = 10;
+let chartPage = 0, chartPath = [], chartHierarchy, chartMatches, chartVisible;
+
+function ancestorsOf(start, parents) {
+  const found = new Set(start);
+  for (const id of found) for (const parent of parents.get(id) || []) found.add(parent);
+  return found;
+}
+
+function prepareChartHierarchy(classes, classParents) {
+  const parents = new Map(), children = new Map(), roots = new Set();
+  for (const iri of classes.keys()) children.set(iri,new Set());
+  for (const iri of classes.keys()) {
+    const named = new Set();
+    for (const parent of classParents.get(iri) || []) if (iri !== parent && children.has(parent)) {
+      named.add(parent);
+      children.get(parent).add(iri);
+    }
+    parents.set(iri,named);
+    if (!named.size) roots.add(iri);
+  }
+  // Ordinary hierarchies are covered by the classes without parents.
+  const reached = new Set(roots);
+  for (const iri of reached) for (const child of children.get(iri)) reached.add(child);
+  if (reached.size < children.size) {
+    // Reciprocal subclass assertions can leave a whole component without a root.
+    // Reverse DFS finish order visits its highest cycle before any downstream class.
+    const visited = new Set(reached), finished = [];
+    for (const start of children.keys()) {
+      if (visited.has(start)) continue;
+      const stack = [[start,false]];
+      while (stack.length) {
+        const [iri,exit] = stack.pop();
+        if (exit) finished.push(iri);
+        else if (!visited.has(iri)) {
+          visited.add(iri);
+          stack.push([iri,true]);
+          for (const child of children.get(iri)) if (!visited.has(child)) stack.push([child,false]);
+        }
+      }
+    }
+    for (const iri of finished.reverse()) {
+      if (reached.has(iri)) continue;
+      roots.add(iri);
+      const pending = [iri];
+      reached.add(iri);
+      for (const id of pending) for (const child of children.get(id)) if (!reached.has(child)) {
+        reached.add(child);
+        pending.push(child);
+      }
+    }
+  }
+  return {parents,children,roots};
+}
+
+// Deduplicate each branch within a file even if several paths lead to the same parent.
+function indexBranchCounts(docs, parents) {
+  const ancestors = new Map();
+  for (const doc of docs) {
+    const members = new Map();
+    for (const record of doc.records) {
+      const id = record.id || record.iri;
+      if (!id || !record.type) continue;
+      if (!ancestors.has(record.type)) ancestors.set(record.type,ancestorsOf([record.type],parents));
+      for (const iri of ancestors.get(record.type)) {
+        if (!members.has(iri)) members.set(iri,new Set());
+        members.get(iri).add(id);
+      }
+    }
+    doc.branchCounts = new Map([...members].map(([iri,ids]) => [iri,ids.size]));
+  }
+}
+
+function renderStageChart() {
+  const svg = $("objectChart"), frame = $("chartFrame"), tooltip = $("objectPoint");
+  const level = chartPath.length ? chartHierarchy.children.get(chartPath.at(-1)) : chartHierarchy.roots;
+  const onPath = new Set(chartPath);
+  const ranked = stageTotals.filter(row => level.has(row.key) && !onPath.has(row.key) && chartVisible.has(row.key))
+    .sort((a,b) => b.branchSum-a.branchSum || compare(stageName(a),stageName(b)) || compare(a.key,b.key));
+  function visibleChildren(iri) {
+    return [...chartHierarchy.children.get(iri)].filter(id => !onPath.has(id) && chartVisible.has(id));
+  }
+  const trail = $("chartTrail");
+  trail.replaceChildren();
+  const namesOnPath = ["Верхний уровень",...chartPath.map(id => stageName(state.rows.get(id)))];
+  function changeLevel(path, keyboard) {
+    chartPath=path;
+    chartPage=0;
+    renderStageChart();
+    if (keyboard) ($("objectChart").querySelector("circle") || trail.querySelector("button"))?.focus();
+  }
+  namesOnPath.forEach((name,depth) => {
+    if (depth) trail.append(element("span","›"));
+    const last = depth === chartPath.length;
+    const crumb = element(last ? "span" : "button",name);
+    if (depth) crumb.title = chartPath[depth-1];
+    if (last) crumb.setAttribute("aria-current","location");
+    else {
+      crumb.type="button";
+      crumb.onclick = event => changeLevel(chartPath.slice(0,depth),event.detail===0);
+    }
+    trail.append(crumb);
+  });
+  const canPage = ranked.length > chartPageSize;
+  const paged = canPage && $("objectChartMode").value === "page";
+  chartPage = paged ? Math.min(chartPage, Math.ceil(ranked.length/chartPageSize)-1) : 0;
+  const first = chartPage * chartPageSize;
+  const rows = paged ? ranked.slice(first,first+chartPageSize) : ranked;
+  $("objectChartMode").hidden = !canPage;
+  $("chartPaging").hidden = !paged;
+  $("chartRange").textContent = (first+1) + "–" + (first+rows.length) + " из " + ranked.length;
+  $("chartBack").disabled = !first;
+  $("chartNext").disabled = first+rows.length >= ranked.length;
+  $("objectSvg").disabled = !rows.length;
+  tooltip.hidden = true;
+  svg.onpointermove = svg.onclick = svg.onpointerleave = svg.onfocusout = null;
+  svg.replaceChildren();
+  svg.toggleAttribute("hidden", !rows.length);
+  if (!rows.length) {
+    $("objectChartCaption").textContent = "Нет данных для графика.";
+    return;
+  }
+
+  const width = Math.max(260,frame.clientWidth), height = 276;
+  const left = 51, right = width-12, top = 36, bottom = 198;
+  const step = (right-left)/rows.length;
+  const showNames = step >= 46;
+  const x = i => left + (i+0.5)*step;
+  const axis = countAxis(ranked[0].branchSum,4);
+  const y = value => bottom - value/axis.end * (bottom-top);
+  const tickFormat = new Intl.NumberFormat("ru", {notation:"compact",maximumFractionDigits:1});
+  const caption = "Точки показывают число индивидов класса вместе с подклассами. Нажмите синюю точку или её подпись, чтобы открыть подклассы." +
+    (ranked.some(row => !chartMatches.has(row.key)) ? " Для перехода к результатам фильтра показаны также их родительские классы." : "");
+  $("objectChartCaption").textContent = caption;
+  svg.setAttribute("viewBox", [0,0,width,height].join(" "));
+  svg.setAttribute("width",width);
+  svg.setAttribute("height",height);
+
+  function shape(tag, attrs, text) {
+    const node = document.createElementNS(svg.namespaceURI,tag);
+    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+    if (text !== undefined) node.textContent = text;
+    svg.append(node);
+    return node;
+  }
+  function line(x1,y1,x2,y2,stroke) { shape("line",{x1,y1,x2,y2,stroke}); }
+  function label(px,py,text,anchor = "start") {
+    return shape("text",{x:px,y:py,"text-anchor":anchor,"font-family":"Arial, sans-serif","font-size":12,fill:"#304a70"},text);
+  }
+  shape("title",{},"Распределение индивидов по классам · "+namesOnPath.join(" › "));
+  shape("desc",{},caption);
+  shape("rect",{x:0,y:0,width,height,fill:"white"});
+  label(4,17,"Индивиды ветви");
+  for (const n of axis.ticks) {
+    line(left,y(n),right,y(n),"#dbe3f0");
+    label(left-8,y(n)+4,n>=10000 ? tickFormat.format(n) : number(n),"end");
+  }
+  line(left,top,left,bottom,"#7588a5");
+  line(left,bottom,right,bottom,"#7588a5");
+  label((left+right)/2,height-10,showNames ? "Класс" : "Место класса по числу индивидов","middle");
+
+  const names = rows.map(row => stageName(row) || row.key);
+  const tickEvery = Math.max(1,Math.ceil(50/step));
+  rows.forEach((row,i) => {
+    if (!showNames && i % tickEvery !== 0) return;
+    line(x(i),bottom,x(i),bottom+5,"#7588a5");
+    if (!showNames) {
+      label(x(i),bottom+21,number(first+i+1),"middle").dataset.chartIndex=i;
+      return;
+    }
+    const limit = Math.max(4,Math.floor((step-5)/7));
+    const words = names[i].split(/\s+/u);
+    let firstLine = words.shift();
+    while (words.length && firstLine.length+words[0].length+1 <= limit) firstLine += " "+words.shift();
+    const shorten = str => str.length > limit ? str.slice(0,limit-1)+"…" : str;
+    label(x(i),bottom+21,shorten(firstLine),"middle").dataset.chartIndex=i;
+    if (words.length) label(x(i),bottom+37,shorten(words.join(" ")),"middle").dataset.chartIndex=i;
+  });
+  if (rows.length > 1) {
+    const coords = rows.map((row,i) => x(i)+","+y(row.branchSum)).join(" ");
+    shape("polyline",{points:coords,fill:"none",stroke:"#1c53ae","stroke-width":2,"stroke-linejoin":"round"});
+  }
+
+  let current = null, pinned = null;
+  const branchText = row => "Индивиды ветви: " + number(row.branchSum);
+  const directLabel = state.central && stageAnalysis.knownStage ? "Самый конкретный класс: " : "Прямые индивиды: ";
+  const directText = row => directLabel + number(row.directSum);
+  const dots = rows.map((row,i) => {
+    const expandable = visibleChildren(row.key).length>0;
+    const dot = shape("circle",{cx:x(i),cy:y(row.branchSum),r:Math.max(2,Math.min(5,step/4)),fill:expandable ? "#1c53ae" : "#c72c41",stroke:"white",
+      "stroke-width":step < 5 ? 0 : 1,tabindex:i ? -1 : 0,role:"button","data-iri":row.key,"data-count":row.branchSum,"data-expandable":expandable});
+    const description = [names[i], branchText(row), directText(row)].join(" · ") +
+      (expandable ? " · Открыть подклассы" : "");
+    dot.setAttribute("aria-label",description);
+    const title = document.createElementNS(svg.namespaceURI,"title");
+    title.textContent = description+" · "+row.key;
+    dot.append(title);
+    dot.onfocus = () => show(i);
+    dot.onpointerenter = () => show(i);
+    dot.onkeydown = event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        activate(i,true);
+      } else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        dots[Math.max(0,Math.min(rows.length-1, i + (event.key === "ArrowRight" ? 1 : -1)))].focus();
+      } else if (event.key === "Escape") {
+        pinned = null;
+        hide();
+      }
+    };
+    return dot;
+  });
+
+  function activate(i,keyboard) {
+    if (!issueTab && stageRows.includes(rows[i])) {
+      selectRow(rows[i]);
+      const list = $("objectRows").closest(".scroll");
+      const item = $("objectRows").querySelector(".selected");
+      list.scrollTop += item.getBoundingClientRect().top - list.getBoundingClientRect().top - list.clientHeight/3;
+    }
+    if (visibleChildren(rows[i].key).length) changeLevel([...chartPath,rows[i].key],keyboard);
+    else { pinned=i; show(i); }
+  }
+  function hide() {
+    current?.classList.remove("current");
+    current = null;
+    tooltip.hidden = true;
+  }
+  function show(i) {
+    const dot = dots[i];
+    if (current === dot && !tooltip.hidden) return;
+    current?.classList.remove("current");
+    current = dot;
+    dot.classList.add("current");
+    $("pointName").textContent = names[i];
+    $("pointValue").textContent = branchText(rows[i]);
+    $("pointDirect").textContent = directText(rows[i]);
+    const count = visibleChildren(rows[i].key).length;
+    $("pointBranch").textContent = count ? "Открыть подклассы ("+count+")" : "";
+    tooltip.hidden = false;
+    const scale = svg.clientWidth/width;
+    const center = x(i)*scale, high = y(rows[i].branchSum)*scale;
+    // Keep even long class names visible against either edge on a narrow screen.
+    tooltip.style.left = "0px";
+    tooltip.style.left = Math.max(3,Math.min(center-tooltip.offsetWidth/2,frame.clientWidth-tooltip.offsetWidth-3))+"px";
+    const above = high-tooltip.offsetHeight-10;
+    tooltip.style.top = (above >= 0 ? above : high+10)+"px";
+  }
+  function hit(event) {
+    const tick = event.target.closest("[data-chart-index]");
+    if (tick) return Number(tick.dataset.chartIndex);
+    const direct = event.target.closest("circle");
+    if (direct) return dots.indexOf(direct);
+    const rect = svg.getBoundingClientRect();
+    const vx = (event.clientX-rect.left)*width/rect.width, vy = (event.clientY-rect.top)*height/rect.height;
+    if (vx < left || vx > right || vy < top-8 || vy > bottom+8) return -1;
+    return Math.max(0,Math.min(rows.length-1,Math.floor((vx-left)/step)));
+  }
+  svg.onpointermove = event => {
+    if (event.pointerType === "touch") return;
+    const i = hit(event);
+    if (i >= 0) show(i);
+    else if (pinned !== null) show(pinned);
+    else hide();
+  };
+  svg.onclick = event => {
+    const i = hit(event);
+    if (i >= 0) activate(i,false);
+    else { pinned=null; hide(); }
+  };
+  svg.onpointerleave = () => { if (pinned !== null) show(pinned); else hide(); };
+  svg.onfocusout = event => { if (!svg.contains(event.relatedTarget) && pinned === null) hide(); };
+}
+
+function installStageModels(files, references = {}) {
+  const firstLoad = !stageViews;
+  const result = assembleStage(files);
+  const views = prepareViews(files,references,result);
+  const previous = new Map([...$("objectFiles").querySelectorAll("input")].map(input =>
+    [stageFiles[Number(input.value)],input.checked]));
+  const keepFilters = files.some(file => previous.has(file));
+  stageFiles = files; stageAnalysis = result;
+  views.hierarchy = prepareChartHierarchy(result.classes,views.classParents);
+  indexBranchCounts(views.docs,views.hierarchy.parents);
+  if (result.knownStage) {
+    views.centralHierarchy = prepareChartHierarchy(new Map(Object.entries(views.model.central)),
+      new Map(Object.entries(views.model.centralParents)));
+  }
+  if (!keepFilters) {
+    $("mode").value = "stage";
+    $("objectSort").value = "sum";
+    issueTab = false;
+    selected = "";
+  }
+  chartHierarchy = $("mode").value === "stage" || !views.centralHierarchy ? views.hierarchy : views.centralHierarchy;
+  if (!keepFilters) chartPath=[];
+  else {
+    let level=chartHierarchy.roots;
+    for (let depth=0;depth<chartPath.length;depth++) {
+      const id=chartPath[depth];
+      if (!level.has(id)) { chartPath.length=depth; break; }
+      level=chartHierarchy.children.get(id);
+    }
+  }
+  stageViews = views; stageReferences = references; installViews(views);
+  const choices = result.models.map((model,index) => {
+    const label = element("label"), input = element("input");
+    input.type = "checkbox";
+    input.checked = !keepFilters || (previous.get(files[index]) ?? true);
+    input.value = String(index);
+    label.append(input,document.createTextNode(model.name));
+    return label;
+  });
+  $("objectFiles").replaceChildren(...choices);
+  $("objectSet").textContent = result.knownStage?.title || "";
+  $("mode").options[0].textContent = result.hasExchange ? "Классы стадии" : "Явные типы из файлов";
+  $("mode").options[1].textContent = result.knownStage ? "Центр с подклассами" : "С учётом подклассов";
+  $("mode").options[2].textContent = result.knownStage ? "Прямые классы центра" : "Самые конкретные классы";
+  $("exchangeHelp").hidden = $("networkExchangeHelp").hidden = !result.hasExchange;
+  for (const option of $("objectPresence").options) {
+    if (["observed","local","zero"].includes(option.value)) option.hidden = !result.hasExchange;
+  }
+  if ($("objectPresence").selectedOptions[0].hidden) $("objectPresence").value="all";
+  if (!keepFilters) {
+    resetNetworkFilters();
+    $("objectSearch").value = $("objectMin").value = $("objectMax").value = "";
+    $("objectPresence").value = "all";
+    $("objectChartMode").value = "all";
+  }
+  if (firstLoad) {
+    $("workspace").classList.remove("waiting");
+    $("quickGuide").open = false;
+    $("clearFilters").hidden = $("modelFilter").hidden = $("viewTabs").hidden = false;
+  }
+  stageReport();
+  if (firstLoad) showPage();
+}
+
+function renderStageDraft() {
+  const {files} = stageDraft;
+  const list = $("stageDraftList");
+  list.replaceChildren();
+  for (const [i,file] of files.entries()) {
+    const item = element("li");
+    const remove = element("button","Убрать");
+    remove.type = "button";
+    remove.setAttribute("aria-label","Убрать " + file.name);
+    remove.onclick = () => {
+      files.splice(i,1);
+      renderStageDraft();
+      (list.children[Math.min(i,files.length-1)]?.querySelector("button") || $("pickStageFiles")).focus();
+    };
+    item.append(element("span",file.name),remove);
+    list.append(item);
+  }
+  $("stageDraftStatus").textContent = files.length ? "Моделей в списке: " + files.length :
+    "Список моделей пуст.";
+  $("clearStageDraft").hidden = !files.length && !Object.keys(stageDraft.references).length;
+  $("objectError").textContent = "";
+  $("applyStage").disabled = !files.length;
+  renderReferenceFields();
+}
+
+$("openStage").onclick = () => {
+  stageDraft = {files:[...stageFiles], references:{...stageReferences}};
+  $("stageControls").disabled = false;
+  renderStageDraft();
+  $("stageDialog").showModal();
+};
+$("pickStageFiles").onclick = () => $("stageUpload").click();
+$("stageUpload").onchange = event => {
+  const input = event.target;
+  if (!input.files.length) return;
+  stageDraft.files.push(...input.files);
+  input.value = "";
+  renderStageDraft();
+};
+$("clearStageDraft").onclick = () => {
+  stageDraft.files = [];
+  stageDraft.references = {};
+  renderStageDraft();
+  $("pickStageFiles").focus();
+};
+$("cancelStage").onclick = () => $("stageDialog").close();
+$("stageDialog").onclose = () => { if (!$("stageDialog").open) stageDraft = null; };
+
+async function parseStageFile(file) {
+  if (!file || file.classes instanceof Map) return file;
+  const source = file instanceof File ? await decodeFile(file) : file;
+  const model = readObjectModel(source);
+  if (globalThis.crypto?.subtle) {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source.xml));
+    model.digest = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,"0")).join("");
+  } else {
+    model.digest = source.xml;
+  }
+  return model;
+}
+
+$("stageForm").onsubmit = async event => {
+  event.preventDefault();
+  const draft = stageDraft;
+  if (!draft?.files.length || $("stageControls").disabled) return;
+  $("stageControls").disabled = $("applyStage").disabled = true;
+  $("objectError").textContent = "Проверка моделей…";
+  try {
+    const [files, refs] = await Promise.all([
+      Promise.all(draft.files.map(parseStageFile)),
+      Promise.all(Object.entries(draft.references).map(async ([role,file]) =>
+        [role,file instanceof File ? await decodeFile(file) : file]))
+    ]);
+    if (stageDraft !== draft || !$("stageDialog").open) return;
+    const signatures = new Set();
+    for (const file of files) {
+      const signature = file.name + "/" + file.digest;
+      if (signatures.has(signature)) throw Error(file.name + " — файл уже включён в набор.");
+      signatures.add(signature);
+    }
+    installStageModels(files,Object.fromEntries(refs));
+    $("stageDialog").close();
+  } catch (error) {
+    if (stageDraft === draft && $("stageDialog").open) $("objectError").textContent = error.message;
+  } finally {
+    if (stageDraft === draft && $("stageDialog").open) {
+      $("stageControls").disabled = $("applyStage").disabled = false;
+    }
+  }
+};
+function jumpToReport() {
+  $("reportSection").focus({preventScroll:true});
+  $("reportSection").scrollIntoView({block:"start"});
+}
+$("toTable").onclick = jumpToReport;
+$("objectSearch").onkeydown = event => {
+  if (event.key === "Enter") jumpToReport();
+};
+$("toFilters").onclick = () => {
+  $("objectSearch").focus({preventScroll:true});
+  $("objectSearch").closest(".filter-panel").scrollIntoView({block:"start"});
+};
+$("objectFiles").onchange = stageReport;
+$("objectAll").onchange = () => {
+  for (const input of $("objectFiles").querySelectorAll("input")) input.checked = $("objectAll").checked;
+  stageReport();
+};
+for (const id of ["objectPresence","objectSort"]) $(id).onchange = filterStageRows;
+for (const id of ["objectSearch","objectMin","objectMax"]) $(id).oninput = filterStageRows;
+$("clearFilters").onclick = () => {
+  resetNetworkFilters();
+  chartPath=[];
+  for (const input of $("objectFiles").querySelectorAll("input")) input.checked = true;
+  for (const id of ["objectSearch","objectMin","objectMax","treeSearch","findObject"]) $(id).value = "";
+  $("objectPresence").value = "all";
+  $("mode").value = "stage";
+  $("objectSort").value = "sum";
+  issueTab = false;
+  stageReport();
+};
+$("objectChartMode").onchange = () => { chartPage = 0; renderStageChart(); };
+$("chartBack").onclick = () => { chartPage--; renderStageChart(); };
+$("chartNext").onclick = () => { chartPage++; renderStageChart(); };
+window.addEventListener("resize",() => { if (!$("objectPage").hidden) renderStageChart(); });
+$("objectXlsx").onclick = () => {
+  if (issueTab) {
+    const data = stageRows.map(row => ({values:[row.title,row.label,row.hits.length,row.ids.size]}));
+    downloadBlob(singleSheetWorkbook("Без соответствия",["Исходный тип","Причина","Записей","Различных"],[44,56,16,16],data),"Без соответствия.xlsx");
+  } else downloadBlob(classWorkbook(stageRows),"Классы по моделям.xlsx");
+};
+$("objectSvg").onclick = () => {
+  const blob = new Blob([new XMLSerializer().serializeToString($("objectChart"))],{type:"image/svg+xml;charset=utf-8"});
+  downloadBlob(blob,"Распределение по классам.svg");
+};
+</script></html>
